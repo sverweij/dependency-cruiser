@@ -606,6 +606,57 @@ function toModules(pAdjacency) {
   }));
 }
 
+describe("[U] graph-utl/indexed-module-graph - getCycle (reused graph)", () => {
+  it("finds exact cycles after earlier searches visit branches in a multi-cycle component", () => {
+    const lGraph = new IndexedModuleGraph(cycleInputGraphs.TWO_CIRCLES);
+    /** @type {Array<[string, string, string[]]>} */
+    const lQueries = [
+      ["e", "a", ["a", "d", "e"]],
+      ["a", "b", ["b", "c", "a"]],
+      ["e", "a", ["a", "d", "e"]],
+      ["a", "d", ["d", "e", "a"]],
+      ["c", "a", ["a", "b", "c"]],
+      ["d", "e", ["e", "a", "d"]],
+      ["b", "c", ["c", "a", "b"]],
+      ["a", "c", []],
+      ["a", "missing", []],
+      ["e", "a", ["a", "d", "e"]],
+    ];
+
+    for (const [lFrom, lTo, lExpected] of lQueries) {
+      deepEqual(
+        lGraph.getCycle(lFrom, lTo),
+        lExpected.map((pName) => ({ name: pName, dependencyTypes: [] })),
+      );
+    }
+  });
+
+  it("preserves edge metadata across repeated searches from different vertices", () => {
+    const lGraph = new IndexedModuleGraph([
+      {
+        source: "a",
+        dependencies: [{ resolved: "b", dependencyTypes: ["local"] }],
+      },
+      {
+        source: "b",
+        dependencies: [{ resolved: "c", dependencyTypes: ["import"] }],
+      },
+      {
+        source: "c",
+        dependencies: [{ resolved: "a", dependencyTypes: ["require"] }],
+      },
+    ]);
+    const lAToB = { name: "b", dependencyTypes: ["local"] };
+    const lBToC = { name: "c", dependencyTypes: ["import"] };
+    const lCToA = { name: "a", dependencyTypes: ["require"] };
+
+    deepEqual(lGraph.getCycle("a", "b"), [lAToB, lBToC, lCToA]);
+    deepEqual(lGraph.getCycle("b", "c"), [lBToC, lCToA, lAToB]);
+    deepEqual(lGraph.getCycle("c", "a"), [lCToA, lAToB, lBToC]);
+    deepEqual(lGraph.getCycle("a", "b"), [lAToB, lBToC, lCToA]);
+  });
+});
+
 describe("[U] graph-utl/indexed-module-graph - getCycle (outside the strongly connected component)", () => {
   it("finds the same cycle when a branch that can't lead back comes first (a -> b -> x -> y, b -> a)", () => {
     const lGraph = toModules({ a: ["b"], b: ["x", "a"], x: ["y"], y: [] });
