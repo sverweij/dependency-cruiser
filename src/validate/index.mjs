@@ -42,8 +42,11 @@ function validateAgainstForbiddenRules(pRuleSet, pMatchModule, pFrom, pTo) {
   pRuleSet.forbidden = pRuleSet.forbidden || [];
 
   return pRuleSet.forbidden
-    .filter(pMatchModule.isInteresting)
-    .filter(pMatchModule.match(pFrom, pTo))
+    .filter(
+      (pRule) =>
+        pMatchModule.isInteresting(pRule) &&
+        pMatchModule.match(pFrom, pTo)(pRule),
+    )
     .map((pMatchedRule) => ({
       severity: pMatchedRule.severity,
       name: pMatchedRule.name,
@@ -55,8 +58,11 @@ function validateAgainstRequiredRules(pRuleSet, pModule, pMatchModule) {
 
   if (pRuleSet?.required) {
     lFoundRequiredRuleViolations = pRuleSet.required
-      .filter(pMatchModule.isInteresting)
-      .filter((pRule) => violatesRequiredRule(pRule, pModule))
+      .filter(
+        (pRule) =>
+          pMatchModule.isInteresting(pRule) &&
+          violatesRequiredRule(pRule, pModule),
+      )
       .map((pMatchedRule) => ({
         severity: pMatchedRule.severity,
         name: pMatchedRule.name,
