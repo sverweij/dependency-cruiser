@@ -49,13 +49,13 @@ export default class MetaDataStrategy {
       const lDiff = /** @type {IChange[]} */ (
         await lOptions.diffListFn({ oldRevision: lSHA })
       );
-      const lChanges = lDiff
-        .filter(({ name }) => excludeFilter(pCruiseOptions.exclude)(name))
-        .filter(({ name }) =>
-          includeOnlyFilter(pCruiseOptions.includeOnly)(name),
-        )
-        .filter(changeHasInterestingExtension(lOptions.extensions))
-        .filter(isInterestingChangeType(lOptions.interestingChangeTypes));
+      const lChanges = lDiff.filter(
+        (pChange) =>
+          excludeFilter(pCruiseOptions.exclude)(pChange.name) &&
+          includeOnlyFilter(pCruiseOptions.includeOnly)(pChange.name) &&
+          changeHasInterestingExtension(lOptions.extensions)(pChange) &&
+          isInterestingChangeType(lOptions.interestingChangeTypes)(pChange),
+      );
       bus.debug("cache: metadata: sha-sum diff");
       return {
         SHA1: lSHA,
