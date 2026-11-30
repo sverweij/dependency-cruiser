@@ -97,6 +97,14 @@ function isPlainSerializable(pValue) {
   return false;
 }
 
+const ANALYSIS_FIELDS = new Set([
+  "valid",
+  "rules",
+  "circular",
+  "cycle",
+  "instability",
+]);
+
 /**
  * @param {Record<string, any> | undefined} pResolveOptions
  * @returns {{ ok: boolean, value: Record<string, any> | null }}
@@ -107,7 +115,9 @@ function extractSerializableResolveOptions(pResolveOptions) {
   }
   /** @type {Record<string, any>} */
   const lPicked = {};
-  for (const lKey of Object.keys(pResolveOptions).sort()) {
+  for (const lKey of Object.keys(pResolveOptions).sort((pLeft, pRight) =>
+    pLeft.localeCompare(pRight),
+  )) {
     if (!IGNORED_RESOLVE_OPTION_KEYS.has(lKey)) {
       const lValue = pResolveOptions[lKey];
       if (!isPlainSerializable(lValue)) {
@@ -228,11 +238,10 @@ export function computeResolutionDigest(
   const lIgnoredCacheDir = pCruiseOptions?.cache?.folder
     ? resolve(pBaseDirectory, pCruiseOptions.cache.folder)
     : null;
-  const lHash = createHash("sha1");
-  const lFiles = collectResolutionFiles(
-    pBaseDirectory,
-    lIgnoredCacheDir,
-  ).sort();
+  const lHash = createHash("sha256");
+  const lFiles = collectResolutionFiles(pBaseDirectory, lIgnoredCacheDir).sort(
+    (pLeft, pRight) => pLeft.localeCompare(pRight),
+  );
   for (const lFile of lFiles) {
     lHash.update(lFile);
     lHash.update("\0");
@@ -285,16 +294,14 @@ export function computeResolutionDigest(
  * @returns {IDependency}
  */
 export function stripAnalysisFields(pDependency) {
-  const {
-    valid: _valid,
-    rules: _rules,
-    circular: _circular,
-    cycle: _cycle,
-    instability: _instability,
-    ...lRawDependency
-  } = pDependency;
-
-  return lRawDependency;
+  /** @type {Record<string, any>} */
+  const lRawDependency = {};
+  for (const [lKey, lValue] of Object.entries(pDependency)) {
+    if (!ANALYSIS_FIELDS.has(lKey)) {
+      lRawDependency[lKey] = lValue;
+    }
+  }
+  return /** @type {IDependency} */ (lRawDependency);
 }
 
 /**
@@ -343,6 +350,18 @@ function addAffectedStems(pAffectedStems, pFilePath, pExtensions) {
 }
 
 /**
+ * @param {string} pModule
+ * @returns {string}
+ */
+function stripTrailingSlashes(pModule) {
+  let lEnd = pModule.length;
+  while (pModule.endsWith("/", lEnd)) {
+    lEnd -= 1;
+  }
+  return pModule.slice(0, lEnd);
+}
+
+/**
  * @param {string} pSource
  * @param {IDependency} pDependency
  * @param {Set<string>} pAddedStems
@@ -354,7 +373,7 @@ function hasMatchingAddedStem(pSource, pDependency, pAddedStems, pExtensions) {
     return false;
   }
   if (pDependency.module.startsWith(".")) {
-    const lTrimmedModule = pDependency.module.replace(/\/+$/, "");
+    const lTrimmedModule = stripTrailingSlashes(pDependency.module);
     const lCandidate = posixJoin(posixDirname(pSource), lTrimmedModule);
     return stemKeysForPath(lCandidate, pExtensions).some((pKey) =>
       pAddedStems.has(pKey),
@@ -424,11 +443,9 @@ export function computeDirtySources(
   pCachedModulesBySource,
   pBaseDir,
   pRevisionChanges = [],
-  pExtensions,
+  pExtensions = DEFAULT_STEM_EXTENSIONS,
 ) {
-  const lExtensions = pExtensions
-    ? normalizeStemExtensions(pExtensions)
-    : DEFAULT_STEM_EXTENSIONS;
+  const lExtensions = normalizeStemExtensions(pExtensions);
   /** @type {Map<string, boolean>} */
   const lExistsCache = new Map();
   const lFileExists = (pRelPath) => {
@@ -505,11 +522,9 @@ export function createIncrementalExtractionContext(
   pBaseDir,
   pCachedModulesBySource,
   pRevisionChanges = [],
-  pExtensions,
+  pExtensions = DEFAULT_STEM_EXTENSIONS,
 ) {
-  const lExtensions = pExtensions
-    ? normalizeStemExtensions(pExtensions)
-    : DEFAULT_STEM_EXTENSIONS;
+  const lExtensions = normalizeStemExtensions(pExtensions);
 
   return {
     /**

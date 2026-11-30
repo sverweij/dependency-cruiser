@@ -53,7 +53,7 @@ const CACHE_FORMAT_VERSION = 18.5;
  * @returns {string}
  */
 function computeRuleSetDigest(pCruiseOptions) {
-  const lHash = createHash("sha1");
+  const lHash = createHash("sha256");
   if (pCruiseOptions.rulesFile) {
     lHash.update(pCruiseOptions.rulesFile);
     lHash.update("\0");
