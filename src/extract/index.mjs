@@ -6,7 +6,7 @@ import { bus } from "#utl/bus.mjs";
 
 /**
  * @import {IStrictCruiseOptions} from "../../types/options.mjs";
- * @import { IDependency, IModule, IResolveOptions, ITranspileOptions } from "../../types/dependency-cruiser.mjs";
+ * @import { IModule, IResolveOptions, ITranspileOptions } from "../../types/dependency-cruiser.mjs";
  */
 
 /* eslint max-params:0 , max-lines-per-function:0*/
@@ -107,28 +107,25 @@ function toDependencyAsModule(pToListItem) {
   };
 }
 /**
- *
  * @param {IModule[]} pModules
- * @param {IModule} pModule
  * @returns {IModule[]}
  */
-function complete(pModules, pModule) {
-  /** @type {IDependency[]} */
-  const lUncoveredDependencies = [];
-  for (const lDependency of pModule.dependencies) {
-    if (
-      !lDependency.followable &&
-      !pModules.some(({ source }) => source === lDependency.resolved) &&
-      !lUncoveredDependencies.some(
-        ({ resolved }) => resolved === lDependency.resolved,
-      )
-    ) {
-      lUncoveredDependencies.push(lDependency);
+function completeModules(pModules) {
+  const lSeen = new Set();
+  /** @type {IModule[]} */
+  const lResult = [];
+
+  for (const lModule of pModules) {
+    lSeen.add(lModule.source);
+    lResult.push(lModule);
+    for (const lDependency of lModule.dependencies) {
+      if (!lDependency.followable && !lSeen.has(lDependency.resolved)) {
+        lSeen.add(lDependency.resolved);
+        lResult.push(toDependencyAsModule(lDependency));
+      }
     }
   }
-  return pModules
-    .concat(pModule)
-    .concat(lUncoveredDependencies.map(toDependencyAsModule));
+  return lResult;
 }
 
 function removeExcludedDynamicDependencies(pModule, pExclude) {
@@ -160,16 +157,15 @@ export default function extract(
 ) {
   clearCaches();
 
-  const lReturnValue = extractFileDirectoryArray(
+  const lExtracted = extractFileDirectoryArray(
     pFileDirectoryArray,
     pCruiseOptions,
     pResolveOptions,
     pTranspileOptions,
-  )
-    .reduce(complete, [])
-    .map((pModule) =>
-      removeExcludedDynamicDependencies(pModule, pCruiseOptions.exclude),
-    );
+  );
+  const lReturnValue = completeModules(lExtracted).map((pModule) =>
+    removeExcludedDynamicDependencies(pModule, pCruiseOptions.exclude),
+  );
   pResolveOptions.fileSystem.purge();
   clearCaches();
   return lReturnValue;
