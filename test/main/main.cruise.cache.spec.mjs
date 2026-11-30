@@ -1,5 +1,14 @@
-import { deepEqual, notDeepStrictEqual } from "node:assert/strict";
-import { rmSync } from "node:fs";
+import { deepEqual, equal, notDeepStrictEqual, ok } from "node:assert/strict";
+import {
+  mkdirSync,
+  mkdtempSync,
+  realpathSync,
+  rmSync,
+  unlinkSync,
+  writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
 import { validate as validateCruiseResult } from "#schema/cruise-result.validate.mjs";
 import Cache from "#cache/cache.mjs";
 import cruise from "#main/cruise.mjs";
@@ -89,5 +98,253 @@ describe("[E] main.cruise - cache", () => {
     notDeepStrictEqual(lNewCache, lOldCache);
     deepEqual(lNewCache, lResultTwo.output);
     validateCruiseResult(lNewCache);
+  });
+});
+
+describe("[E] main.cruise - incremental content cache parity", () => {
+  let lWorkspace = "";
+
+  beforeEach(() => {
+    lWorkspace = realpathSync(
+      mkdtempSync(join(tmpdir(), "depcruise-inc-e2e-")),
+    );
+  });
+
+  afterEach(() => {
+    rmSync(lWorkspace, { recursive: true, force: true });
+  });
+
+  function writeSource(pRelPath, pContent) {
+    const lAbsPath = join(lWorkspace, pRelPath);
+    mkdirSync(dirname(lAbsPath), { recursive: true });
+    writeFileSync(lAbsPath, pContent);
+  }
+
+  function stripRevisionAndChecksums(pResult) {
+    const lClone = structuredClone(pResult);
+    Reflect.deleteProperty(lClone, "revisionData");
+    Reflect.deleteProperty(lClone.summary.optionsUsed, "cache");
+    for (const lModule of lClone.modules) {
+      Reflect.deleteProperty(lModule, "checksum");
+    }
+    return lClone;
+  }
+
+  async function runCruise(pOptions = {}) {
+    const lPrevCwd = process.cwd();
+    try {
+      process.chdir(lWorkspace);
+      const lResult = await cruise(
+        ["src"],
+        {
+          validate: true,
+          metrics: true,
+          experimentalStats: true,
+          ruleSet: pOptions.ruleSet ?? {
+            forbidden: [
+              {
+                name: "ui-cannot-reach-secret",
+                severity: "error",
+                from: { path: "^src/ui/" },
+                to: { path: "^src/secret/", reachable: true },
+              },
+              {
+                name: "no-circular",
+                severity: "error",
+                from: {},
+                to: { circular: true },
+              },
+            ],
+          },
+          ...(pOptions.cacheFolder
+            ? {
+                cache: {
+                  folder: pOptions.cacheFolder,
+                  strategy: "content",
+                },
+              }
+            : {}),
+        },
+        { bustTheCache: true },
+        {},
+      );
+      ok(validateCruiseResult(lResult.output));
+      return lResult.output;
+    } finally {
+      process.chdir(lPrevCwd);
+    }
+  }
+
+  function violationSignatures(pResult) {
+    return pResult.summary.violations
+      .map((pV) => `${pV.rule.name}|${pV.from}|${pV.to}`)
+      .sort();
+  }
+
+  it("matches cold cruise on edits, transitive reachability, cycles, shadowing, deletions, unresolved->resolved, package.json, and ruleSet changes", async () => {
+    writeSource("package.json", JSON.stringify({ name: "inc-fixture" }));
+    writeSource("src/shared/bridge.js", "export const value = 1;\n");
+    writeSource(
+      "src/shared/cycle-a.js",
+      "import { b } from './cycle-b.js';\nexport const a = b + 1;\n",
+    );
+    writeSource("src/shared/cycle-b.js", "export const b = 1;\n");
+    writeSource("src/secret/vault.js", "export const secret = 42;\n");
+    writeSource(
+      "src/ui/app.js",
+      "import { value } from '../shared/bridge.js';\nimport { helper } from './helper';\nexport const app = value + helper;\n",
+    );
+    writeSource("src/ui/helper/index.js", "export const helper = 2;\n");
+
+    const lCacheFolder = join(lWorkspace, ".depcruise-cache");
+
+    // 1. Seed cache and verify clean cache hit
+    const lSeeded = await runCruise({ cacheFolder: lCacheFolder });
+    deepEqual(violationSignatures(lSeeded), []);
+    const lWarmHit = await runCruise({ cacheFolder: lCacheFolder });
+    deepEqual(
+      stripRevisionAndChecksums(lWarmHit).modules,
+      stripRevisionAndChecksums(lSeeded).modules,
+    );
+    deepEqual(violationSignatures(lWarmHit), []);
+
+    // 2. Edit 1 middle file -> triggers transitive reachable violation
+    writeSource(
+      "src/shared/bridge.js",
+      "import { secret } from '../secret/vault.js';\nexport const value = secret;\n",
+    );
+    const lIncTransitive = await runCruise({ cacheFolder: lCacheFolder });
+    const lColdTransitive = await runCruise();
+    deepEqual(
+      stripRevisionAndChecksums(lIncTransitive),
+      stripRevisionAndChecksums(lColdTransitive),
+    );
+    deepEqual(violationSignatures(lIncTransitive), [
+      "ui-cannot-reach-secret|src/ui/app.js|src/secret/vault.js",
+    ]);
+
+    // 3. Revert middle file -> clean
+    writeSource("src/shared/bridge.js", "export const value = 1;\n");
+    deepEqual(
+      violationSignatures(await runCruise({ cacheFolder: lCacheFolder })),
+      [],
+    );
+
+    // 4. Introduce circular dependency by editing 1 file
+    writeSource(
+      "src/shared/cycle-b.js",
+      "import { a } from './cycle-a.js';\nexport const b = a + 1;\n",
+    );
+    const lIncCycle = await runCruise({ cacheFolder: lCacheFolder });
+    const lColdCycle = await runCruise();
+    deepEqual(
+      stripRevisionAndChecksums(lIncCycle),
+      stripRevisionAndChecksums(lColdCycle),
+    );
+    ok(
+      violationSignatures(lIncCycle).some((pSig) =>
+        pSig.startsWith("no-circular|"),
+      ),
+    );
+    writeSource("src/shared/cycle-b.js", "export const b = 1;\n");
+    deepEqual(
+      violationSignatures(await runCruise({ cacheFolder: lCacheFolder })),
+      [],
+    );
+
+    // 5. Add file that shadows `./helper` (`helper/index.js` -> `helper.js`)
+    writeSource(
+      "src/ui/helper.js",
+      "import { secret } from '../secret/vault.js';\nexport const helper = secret;\n",
+    );
+    const lIncShadow = await runCruise({ cacheFolder: lCacheFolder });
+    const lColdShadow = await runCruise();
+    deepEqual(
+      stripRevisionAndChecksums(lIncShadow),
+      stripRevisionAndChecksums(lColdShadow),
+    );
+    deepEqual(violationSignatures(lIncShadow), [
+      "ui-cannot-reach-secret|src/ui/app.js|src/secret/vault.js",
+      "ui-cannot-reach-secret|src/ui/helper.js|src/secret/vault.js",
+    ]);
+
+    // 6. Delete shadowing file -> unchanged app.js resolves back to helper/index.js
+    unlinkSync(join(lWorkspace, "src/ui/helper.js"));
+    const lIncDeleted = await runCruise({ cacheFolder: lCacheFolder });
+    const lColdDeleted = await runCruise();
+    deepEqual(
+      stripRevisionAndChecksums(lIncDeleted),
+      stripRevisionAndChecksums(lColdDeleted),
+    );
+    deepEqual(violationSignatures(lIncDeleted), []);
+
+    // 7. Previously unresolved relative import resolves once target file is added
+    writeSource(
+      "src/ui/lazy.js",
+      "import { added } from './later';\nexport const consumed = added;\n",
+    );
+    deepEqual(
+      violationSignatures(await runCruise({ cacheFolder: lCacheFolder })),
+      [],
+    );
+    writeSource(
+      "src/ui/later.js",
+      "import { secret } from '../secret/vault.js';\nexport const added = secret;\n",
+    );
+    const lIncResolved = await runCruise({ cacheFolder: lCacheFolder });
+    const lColdResolved = await runCruise();
+    deepEqual(
+      stripRevisionAndChecksums(lIncResolved),
+      stripRevisionAndChecksums(lColdResolved),
+    );
+    ok(
+      violationSignatures(lIncResolved).includes(
+        "ui-cannot-reach-secret|src/ui/lazy.js|src/secret/vault.js",
+      ),
+    );
+    unlinkSync(join(lWorkspace, "src/ui/later.js"));
+    unlinkSync(join(lWorkspace, "src/ui/lazy.js"));
+    deepEqual(
+      violationSignatures(await runCruise({ cacheFolder: lCacheFolder })),
+      [],
+    );
+
+    // 8. Changing package.json invalidates resolutionDigest and still matches cold
+    writeSource(
+      "package.json",
+      JSON.stringify({ name: "inc-fixture", version: "1.0.1" }),
+    );
+    const lIncPkg = await runCruise({ cacheFolder: lCacheFolder });
+    const lColdPkg = await runCruise();
+    deepEqual(
+      stripRevisionAndChecksums(lIncPkg),
+      stripRevisionAndChecksums(lColdPkg),
+    );
+
+    // 9. Changing ruleSet invalidates full-cache hit and reports new violation
+    const lCustomRuleSet = {
+      forbidden: [
+        {
+          name: "no-app-to-helper-index",
+          severity: "error",
+          from: { path: "^src/ui/app\\.js$" },
+          to: { path: "^src/ui/helper/index\\.js$" },
+        },
+      ],
+    };
+    const lIncRule = await runCruise({
+      cacheFolder: lCacheFolder,
+      ruleSet: lCustomRuleSet,
+    });
+    const lColdRule = await runCruise({ ruleSet: lCustomRuleSet });
+    deepEqual(
+      stripRevisionAndChecksums(lIncRule),
+      stripRevisionAndChecksums(lColdRule),
+    );
+    equal(violationSignatures(lIncRule).length, 1);
+    equal(
+      violationSignatures(lIncRule)[0],
+      "no-app-to-helper-index|src/ui/app.js|src/ui/helper/index.js",
+    );
   });
 });
