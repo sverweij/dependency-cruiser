@@ -266,7 +266,6 @@ function addReachesToModule(
 
   for (const lToModule of pCandidateToModules) {
     if (
-      pModule.source !== lToModule.source &&
       lParent.has(lToModule.source) &&
       (pCanReachTo || isModuleInRuleTo(pReachableRule, lToModule, pModule))
     ) {

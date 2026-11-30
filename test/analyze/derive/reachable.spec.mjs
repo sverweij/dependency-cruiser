@@ -1295,41 +1295,313 @@ describe("[U] analyze/derive/reachable/index - reachability detection", () => {
     ]);
   });
 
-  it("matches brute-force reachability oracle across deterministic random directed graphs", () => {
-    function referenceReachable(pAdjacency, pStart, pTarget) {
+  it("propagates a second origin through a shared hub already claimed by a shorter self-cycle", () => {
+    // Catches single-origin BFS pruning bugs where entry/a.js claims shared/hub.js at
+    // depth 1 and would block entry/b.js arriving at depth 2 from proving entry/a.js
+    // is reachable from a distinct from-module.
+    const lRuleSet = {
+      forbidden: [
+        {
+          name: "must-be-reached-by-another-entry",
+          from: { path: "^entry/" },
+          to: { path: "^entry/", reachable: false },
+        },
+      ],
+    };
+    const lGraph = [
+      { source: "entry/a.js", dependencies: [{ resolved: "shared/hub.js" }] },
+      { source: "shared/hub.js", dependencies: [{ resolved: "entry/a.js" }] },
+      { source: "entry/b.js", dependencies: [{ resolved: "mid/bridge.js" }] },
+      {
+        source: "mid/bridge.js",
+        dependencies: [{ resolved: "shared/hub.js" }],
+      },
+    ];
+    const lResult = addReachability(lGraph, normalize(lRuleSet));
+    const lBySource = new Map(lResult.map((pMod) => [pMod.source, pMod]));
+
+    deepEqual(lBySource.get("entry/a.js").reachable, [
+      {
+        asDefinedInRule: "must-be-reached-by-another-entry",
+        matchedFrom: "entry/b.js",
+        value: true,
+      },
+    ]);
+    deepEqual(lBySource.get("entry/b.js").reachable, [
+      {
+        asDefinedInRule: "must-be-reached-by-another-entry",
+        matchedFrom: "entry/a.js",
+        value: false,
+      },
+    ]);
+  });
+
+  it("handles capturing-group placeholders in to.pathNot only (for both reachable: true and false)", () => {
+    // Catches hasCapturingGroups missing to.pathNot placeholders.
+    const lRuleSet = {
+      forbidden: [
+        {
+          name: "no-cross-package-reach",
+          from: { path: "^pkg/([^/]+)/" },
+          to: { path: "^pkg/", pathNot: "^pkg/$1/", reachable: true },
+        },
+        {
+          name: "must-reach-other-package",
+          from: { path: "^pkg/([^/]+)/" },
+          to: { path: "^pkg/", pathNot: "^pkg/$1/", reachable: false },
+        },
+      ],
+    };
+    const lGraph = [
+      {
+        source: "pkg/alpha/a.js",
+        dependencies: [{ resolved: "pkg/alpha/internal.js" }],
+      },
+      {
+        source: "pkg/alpha/internal.js",
+        dependencies: [{ resolved: "pkg/beta/b.js" }],
+      },
+      { source: "pkg/beta/b.js", dependencies: [] },
+      { source: "pkg/gamma/c.js", dependencies: [] },
+    ];
+
+    const lResult = addReachability(lGraph, normalize(lRuleSet));
+    const lBySource = new Map(lResult.map((pMod) => [pMod.source, pMod]));
+
+    deepEqual(
+      lBySource
+        .get("pkg/alpha/a.js")
+        .reaches[0].modules.map((pMod) => pMod.source),
+      ["pkg/beta/b.js"],
+    );
+    deepEqual(lBySource.get("pkg/beta/b.js").reaches, undefined);
+    // pkg/beta/b.js is reachable from pkg/alpha/a.js (different group)
+    deepEqual(lBySource.get("pkg/beta/b.js").reachable, [
+      {
+        asDefinedInRule: "must-reach-other-package",
+        matchedFrom: "pkg/alpha/a.js",
+        value: true,
+      },
+    ]);
+    // pkg/alpha/internal.js is only reachable from pkg/alpha/a.js (same group -> excluded by pathNot)
+    deepEqual(lBySource.get("pkg/alpha/internal.js").reachable, [
+      {
+        asDefinedInRule: "must-reach-other-package",
+        matchedFrom: "pkg/beta/b.js",
+        value: false,
+      },
+    ]);
+  });
+
+  it("excludes self from reaches in cycles, preserves dependencyTypes in shortest via paths, and does not mutate input", () => {
+    const lRuleSet = {
+      forbidden: [
+        {
+          name: "pkg-reaches-pkg",
+          from: { path: "^pkg/" },
+          to: { path: "^pkg/", reachable: true },
+        },
+      ],
+    };
+    const lGraph = [
+      {
+        source: "pkg/a.js",
+        dependencies: [
+          { resolved: "pkg/b.js", dependencyTypes: ["local", "import"] },
+          { resolved: "pkg/c.js", dependencyTypes: ["local", "type-only"] },
+        ],
+      },
+      {
+        source: "pkg/b.js",
+        dependencies: [
+          { resolved: "pkg/c.js", dependencyTypes: ["local", "require"] },
+          { resolved: "pkg/a.js", dependencyTypes: ["local", "import"] },
+        ],
+      },
+      { source: "pkg/c.js", dependencies: [] },
+    ];
+    const lSnapshot = structuredClone(lGraph);
+
+    const lResult = addReachability(lGraph, normalize(lRuleSet));
+    deepEqual(lGraph, lSnapshot);
+
+    const lBySource = new Map(lResult.map((pMod) => [pMod.source, pMod]));
+    deepEqual(lBySource.get("pkg/a.js").reaches, [
+      {
+        asDefinedInRule: "pkg-reaches-pkg",
+        modules: [
+          {
+            source: "pkg/b.js",
+            via: [{ name: "pkg/b.js", dependencyTypes: ["local", "import"] }],
+          },
+          {
+            source: "pkg/c.js",
+            via: [
+              { name: "pkg/c.js", dependencyTypes: ["local", "type-only"] },
+            ],
+          },
+        ],
+      },
+    ]);
+  });
+
+  it("matches brute-force reachability oracle across deterministic random directed graphs and rule kinds", () => {
+    function referenceShortestDistance(pGraphBySource, pStart, pTarget) {
       if (pStart === pTarget) {
-        return false;
+        return -1;
       }
       const lVisited = new Set([pStart]);
-      const lQueue = [pStart];
+      const lQueue = [[pStart, 0]];
       let lHead = 0;
       while (lHead < lQueue.length) {
-        const lCurrent = lQueue[lHead++];
-        for (const lNext of pAdjacency.get(lCurrent) ?? []) {
-          if (lNext === pTarget) {
-            return true;
+        const [lCurrent, lDist] = lQueue[lHead++];
+        for (const lDep of pGraphBySource.get(lCurrent)?.dependencies ?? []) {
+          if (lDep.resolved === pTarget) {
+            return lDist + 1;
           }
-          if (!lVisited.has(lNext)) {
-            lVisited.add(lNext);
-            lQueue.push(lNext);
+          if (!lVisited.has(lDep.resolved)) {
+            lVisited.add(lDep.resolved);
+            lQueue.push([lDep.resolved, lDist + 1]);
           }
         }
       }
-      return false;
+      return -1;
     }
 
-    function isValidPath(pAdjacency, pStart, pTarget, pVia) {
+    function isValidEdgePath(pGraphBySource, pStart, pTarget, pVia) {
       if (!Array.isArray(pVia) || pVia.length === 0) {
         return false;
       }
       let lCurrent = pStart;
       for (const lStep of pVia) {
-        if (!(pAdjacency.get(lCurrent) ?? []).includes(lStep.name)) {
+        const lEdges = pGraphBySource.get(lCurrent)?.dependencies ?? [];
+        const lMatchesEdge = lEdges.some(
+          (pDep) =>
+            pDep.resolved === lStep.name &&
+            JSON.stringify(pDep.dependencyTypes ?? []) ===
+              JSON.stringify(lStep.dependencyTypes),
+        );
+        if (!lMatchesEdge) {
           return false;
         }
         lCurrent = lStep.name;
       }
       return lCurrent === pTarget;
+    }
+
+    function assertReachableRule(
+      pMod,
+      pRuleName,
+      pFromCandidates,
+      pGraphBySource,
+    ) {
+      const lEntry = (pMod.reachable ?? []).find(
+        (pItem) => pItem.asDefinedInRule === pRuleName,
+      );
+      if (pFromCandidates.length === 0) {
+        deepEqual(lEntry, undefined);
+        return;
+      }
+      const lExpectedValue = pFromCandidates.some(
+        (pFrom) =>
+          referenceShortestDistance(pGraphBySource, pFrom, pMod.source) > 0,
+      );
+      deepEqual(lEntry, {
+        asDefinedInRule: pRuleName,
+        matchedFrom: pFromCandidates[0],
+        value: lExpectedValue,
+      });
+    }
+
+    function assertModuleParity(pMod, pNames, pGraphBySource) {
+      const lBucket = pMod.source.split("/")[0];
+
+      if (lBucket === "renderer") {
+        const lExpectedTargets = pNames.filter(
+          (pTarget) =>
+            pTarget.startsWith("main/") &&
+            referenceShortestDistance(pGraphBySource, pMod.source, pTarget) > 0,
+        );
+        const lEntry = (pMod.reaches ?? []).find(
+          (pItem) => pItem.asDefinedInRule === "renderer-cannot-reach-main",
+        );
+        deepEqual(
+          (lEntry?.modules ?? []).map((pItem) => pItem.source),
+          lExpectedTargets,
+        );
+        for (const lReached of lEntry?.modules ?? []) {
+          deepEqual(
+            isValidEdgePath(
+              pGraphBySource,
+              pMod.source,
+              lReached.source,
+              lReached.via,
+            ),
+            true,
+          );
+          deepEqual(
+            lReached.via.length,
+            referenceShortestDistance(
+              pGraphBySource,
+              pMod.source,
+              lReached.source,
+            ),
+          );
+        }
+      }
+
+      const lExpectedCross = pNames.filter(
+        (pTarget) =>
+          !pTarget.startsWith(`${lBucket}/`) &&
+          referenceShortestDistance(pGraphBySource, pMod.source, pTarget) > 0,
+      );
+      const lCrossEntry = (pMod.reaches ?? []).find(
+        (pItem) => pItem.asDefinedInRule === "group-no-cross-bucket",
+      );
+      deepEqual(
+        (lCrossEntry?.modules ?? []).map((pItem) => pItem.source),
+        lExpectedCross,
+      );
+
+      assertReachableRule(
+        pMod,
+        "group-must-reach-same-bucket",
+        pNames.filter(
+          (pFrom) => pFrom !== pMod.source && pFrom.startsWith(`${lBucket}/`),
+        ),
+        pGraphBySource,
+      );
+
+      if (lBucket === "renderer" || lBucket === "main") {
+        assertReachableRule(
+          pMod,
+          "any-to-any-unreachable",
+          pNames.filter(
+            (pFrom) =>
+              pFrom !== pMod.source &&
+              (pFrom.startsWith("renderer/") || pFrom.startsWith("shared/")),
+          ),
+          pGraphBySource,
+        );
+      }
+
+      if (lBucket === "shared") {
+        assertReachableRule(
+          pMod,
+          "not-in-allowed",
+          pNames.filter((pFrom) => pFrom.startsWith("renderer/")),
+          pGraphBySource,
+        );
+      }
+
+      if (lBucket === "main") {
+        assertReachableRule(
+          pMod,
+          "shared-must-reach-main",
+          pNames.filter((pFrom) => pFrom.startsWith("shared/")),
+          pGraphBySource,
+        );
+      }
     }
 
     // Deterministic LCG PRNG
@@ -1338,6 +1610,8 @@ describe("[U] analyze/derive/reachable/index - reachability detection", () => {
       lSeed = (lSeed * 1664525 + 1013904223) % 4294967296;
       return lSeed % pMax;
     };
+    const lDepTypesPool = [["local"], ["type-only"], ["local", "import"], []];
+    const ORACLE_RUNS = 80;
 
     const lRuleSet = normalize({
       forbidden: [
@@ -1356,10 +1630,33 @@ describe("[U] analyze/derive/reachable/index - reachability detection", () => {
           from: { path: "^(renderer|shared)/" },
           to: { path: "^(renderer|main)/", reachable: false },
         },
+        {
+          name: "group-no-cross-bucket",
+          from: { path: "^(renderer|shared|main)/" },
+          to: { pathNot: "^$1/", reachable: true },
+        },
+        {
+          name: "group-must-reach-same-bucket",
+          from: { path: "^(renderer|shared|main)/" },
+          to: { path: "^$1/", reachable: false },
+        },
+      ],
+      allowed: [
+        {
+          from: { path: "^renderer/" },
+          to: { path: "^shared/", reachable: true },
+        },
+      ],
+      required: [
+        {
+          name: "shared-must-reach-main",
+          module: { path: "^shared/" },
+          to: { path: "^main/", reachable: true },
+        },
       ],
     });
 
-    for (let lRun = 0; lRun < 60; lRun++) {
+    for (let lRun = 0; lRun < ORACLE_RUNS; lRun++) {
       const lSize = 3 + nextInt(12);
       const lNames = Array.from({ length: lSize }, (_pVal, pIndex) => {
         const lBucket = pIndex % 3;
@@ -1367,83 +1664,23 @@ describe("[U] analyze/derive/reachable/index - reachability detection", () => {
         if (lBucket === 1) return `shared/mod-${pIndex}.ts`;
         return `main/mod-${pIndex}.ts`;
       });
-      const lEdgeSets = new Map(lNames.map((pName) => [pName, new Set()]));
+      const lEdgeLists = new Map(lNames.map((pName) => [pName, []]));
       const lEdgeCount = nextInt(lSize * 3);
       for (let lEdge = 0; lEdge < lEdgeCount; lEdge++) {
-        lEdgeSets.get(lNames[nextInt(lSize)]).add(lNames[nextInt(lSize)]);
+        lEdgeLists.get(lNames[nextInt(lSize)]).push({
+          resolved: lNames[nextInt(lSize)],
+          dependencyTypes: lDepTypesPool[nextInt(lDepTypesPool.length)],
+        });
       }
       const lGraph = lNames.map((pSource) => ({
         source: pSource,
-        dependencies: Array.from(lEdgeSets.get(pSource), (pResolved) => ({
-          resolved: pResolved,
-          dependencyTypes: ["local"],
-        })),
+        dependencies: lEdgeLists.get(pSource),
       }));
-      const lAdjacency = new Map(
-        lGraph.map((pMod) => [
-          pMod.source,
-          pMod.dependencies.map((pDep) => pDep.resolved),
-        ]),
-      );
+      const lGraphBySource = new Map(lGraph.map((pMod) => [pMod.source, pMod]));
 
       const lResult = addReachability(lGraph, lRuleSet);
-
       for (const lMod of lResult) {
-        if (lMod.source.startsWith("renderer/")) {
-          const lExpectedTargets = lNames
-            .filter(
-              (pTarget) =>
-                pTarget.startsWith("main/") &&
-                referenceReachable(lAdjacency, lMod.source, pTarget),
-            )
-            .sort();
-          const lEntry = (lMod.reaches ?? []).find(
-            (pItem) => pItem.asDefinedInRule === "renderer-cannot-reach-main",
-          );
-          const lActualTargets = (lEntry?.modules ?? [])
-            .map((pItem) => pItem.source)
-            .sort();
-          deepEqual(lActualTargets, lExpectedTargets);
-          for (const lReached of lEntry?.modules ?? []) {
-            deepEqual(
-              isValidPath(
-                lAdjacency,
-                lMod.source,
-                lReached.source,
-                lReached.via,
-              ),
-              true,
-            );
-          }
-        }
-
-        if (lMod.source.startsWith("main/")) {
-          const lExpectedReachable = lNames.some(
-            (pFrom) =>
-              pFrom.startsWith("renderer/") &&
-              referenceReachable(lAdjacency, pFrom, lMod.source),
-          );
-          const lEntry = (lMod.reachable ?? []).find(
-            (pItem) =>
-              pItem.asDefinedInRule === "main-must-be-reachable-from-renderer",
-          );
-          deepEqual(lEntry?.value ?? false, lExpectedReachable);
-        }
-
-        if (
-          lMod.source.startsWith("renderer/") ||
-          lMod.source.startsWith("main/")
-        ) {
-          const lExpectedAny = lNames.some(
-            (pFrom) =>
-              (pFrom.startsWith("renderer/") || pFrom.startsWith("shared/")) &&
-              referenceReachable(lAdjacency, pFrom, lMod.source),
-          );
-          const lEntry = (lMod.reachable ?? []).find(
-            (pItem) => pItem.asDefinedInRule === "any-to-any-unreachable",
-          );
-          deepEqual(lEntry?.value ?? false, lExpectedAny);
-        }
+        assertModuleParity(lMod, lNames, lGraphBySource);
       }
     }
   });
