@@ -200,6 +200,7 @@ export default class Cache {
    * @param {ICruiseResult} pCachedCruiseResult
    * @param {ITranspileOptions=} pTranspileOptions
    * @param {IResolveOptions=} pResolveOptions
+   * @returns {ReturnType<typeof createIncrementalExtractionContext> | null}
    */
   // eslint-disable-next-line complexity
   getIncrementalExtractionContext(

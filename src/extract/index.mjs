@@ -166,7 +166,10 @@ function removeExcludedDynamicDependencies(pModule, pExclude) {
  * @param {IStrictCruiseOptions} pCruiseOptions
  * @param {IResolveOptions} pResolveOptions
  * @param {ITranspileOptions} pTranspileOptions
- * @param {any=} pIncrementalCache
+ * @param {{
+ *   getDirtySources: (pInitialSources: string[]) => Set<string>,
+ *   getReusableModule: (pFileName: string, pCruiseOptions: IStrictCruiseOptions) => ({ dependencies: IDependency[], experimentalStats?: any } | null)
+ * } | null=} pIncrementalCache
  * @returns {Partial<IModule[]>}
  */
 export default function extract(

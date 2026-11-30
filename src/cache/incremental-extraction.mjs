@@ -282,6 +282,7 @@ export function computeResolutionDigest(
  * can be fed back into analyze() identically to a freshly extracted dependency.
  *
  * @param {IDependency} pDependency
+ * @returns {IDependency}
  */
 export function stripAnalysisFields(pDependency) {
   const {
@@ -348,12 +349,7 @@ function addAffectedStems(pAffectedStems, pFilePath, pExtensions) {
  * @param {string[]} pExtensions
  * @returns {boolean}
  */
-function unresolvedMayMatchAdded(
-  pSource,
-  pDependency,
-  pAddedStems,
-  pExtensions,
-) {
+function hasMatchingAddedStem(pSource, pDependency, pAddedStems, pExtensions) {
   if (pAddedStems.size === 0 || !pDependency.module) {
     return false;
   }
@@ -378,7 +374,7 @@ function unresolvedMayMatchAdded(
  * @returns {boolean}
  */
 // eslint-disable-next-line complexity
-function moduleNeedsReExtraction(
+function isDirtyModule(
   pSource,
   pModule,
   pDeletedFiles,
@@ -390,7 +386,7 @@ function moduleNeedsReExtraction(
   for (const lDependency of pModule.dependencies) {
     if (lDependency.couldNotResolve) {
       if (
-        unresolvedMayMatchAdded(pSource, lDependency, pAddedStems, pExtensions)
+        hasMatchingAddedStem(pSource, lDependency, pAddedStems, pExtensions)
       ) {
         return true;
       }
@@ -435,7 +431,7 @@ export function computeDirtySources(
     : DEFAULT_STEM_EXTENSIONS;
   /** @type {Map<string, boolean>} */
   const lExistsCache = new Map();
-  const fileExists = (pRelPath) => {
+  const lFileExists = (pRelPath) => {
     if (!lExistsCache.has(pRelPath)) {
       lExistsCache.set(pRelPath, existsSync(join(pBaseDir, pRelPath)));
     }
@@ -467,7 +463,7 @@ export function computeDirtySources(
   }
 
   for (const lSource of pCachedModulesBySource.keys()) {
-    if (!fileExists(lSource)) {
+    if (!lFileExists(lSource)) {
       lDeletedFiles.add(lSource);
       addAffectedStems(lAffectedStems, lSource, lExtensions);
     }
@@ -476,13 +472,13 @@ export function computeDirtySources(
   for (const [lSource, lModule] of pCachedModulesBySource) {
     if (
       !lDeletedFiles.has(lSource) &&
-      moduleNeedsReExtraction(
+      isDirtyModule(
         lSource,
         lModule,
         lDeletedFiles,
         lAddedStems,
         lAffectedStems,
-        fileExists,
+        lFileExists,
         lExtensions,
       )
     ) {
@@ -500,6 +496,10 @@ export function computeDirtySources(
  * @param {Map<string, IModule>} pCachedModulesBySource
  * @param {IRevisionChange[]=} pRevisionChanges
  * @param {Iterable<string>=} pExtensions
+ * @returns {{
+ *   getDirtySources: (pInitialSources: string[]) => Set<string>,
+ *   getReusableModule: (pFileName: string, pCruiseOptions: IStrictCruiseOptions) => ({ dependencies: IDependency[], experimentalStats?: any } | null)
+ * }}
  */
 export function createIncrementalExtractionContext(
   pBaseDir,
