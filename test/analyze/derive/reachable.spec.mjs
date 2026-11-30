@@ -1597,6 +1597,12 @@ describe("[U] analyze/derive/reachable/index - reachability detection", () => {
       if (lBucket === "main") {
         assertReachableRule(
           pMod,
+          "main-must-be-reachable-from-renderer",
+          pNames.filter((pFrom) => pFrom.startsWith("renderer/")),
+          pGraphBySource,
+        );
+        assertReachableRule(
+          pMod,
           "shared-must-reach-main",
           pNames.filter((pFrom) => pFrom.startsWith("shared/")),
           pGraphBySource,
