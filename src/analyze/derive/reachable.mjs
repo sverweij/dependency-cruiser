@@ -399,19 +399,28 @@ function addReachabilityToGraph(
   });
 }
 
+/**
+ * Annotates modules in the dependency graph with `reaches` and `reachable`
+ * properties for all reachability rules in the rule set.
+ *
+ * @param {import("../../../types/dependency-cruiser.mjs").IModule[]} pGraph
+ * @param {import("../../../types/rule-set.mjs").IFlattenedRuleSet} pRuleSet
+ * @returns {import("../../../types/dependency-cruiser.mjs").IModule[]}
+ */
 export default function deriveReachables(pGraph, pRuleSet) {
   const lReachableRules = pRuleSet ? getReachableRules(pRuleSet) : [];
 
   if (lReachableRules.length > 0) {
-    const { forwardMap, reverseMap } = buildGraphMaps(pGraph);
+    const { forwardMap: lForwardMap, reverseMap: lReverseMap } =
+      buildGraphMaps(pGraph);
 
     let lResultGraph = structuredClone(pGraph);
     for (const lRule of lReachableRules) {
       lResultGraph = addReachabilityToGraph(
         lResultGraph,
         lRule,
-        forwardMap,
-        reverseMap,
+        lForwardMap,
+        lReverseMap,
       );
     }
     return lResultGraph;
