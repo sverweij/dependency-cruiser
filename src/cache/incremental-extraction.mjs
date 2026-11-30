@@ -1,9 +1,10 @@
 // @ts-check
 import { createHash } from "node:crypto";
 import { existsSync, readdirSync } from "node:fs";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { dirname as posixDirname, join as posixJoin } from "node:path/posix";
 import { getFileHashSync } from "./helpers.mjs";
+import { EXTENSION2AVAILABLE } from "#extract/transpile/meta.mjs";
 import {
   ruleSetHasDeprecationRule,
   ruleSetHasLicenseRule,
@@ -14,32 +15,20 @@ import {
  * @import { IStrictCruiseOptions } from "../../types/strict-options.mjs";
  */
 
-const IGNORED_CONFIG_DIRS = new Set([
-  ".git",
-  ".local",
-  "node_modules",
-  "dist",
-  "out",
-  "resources",
-  "build",
-  "coverage",
-  ".cache",
-  "test-results",
-  "playwright-report",
-]);
+const IGNORED_CONFIG_DIRS = new Set([".git", "node_modules"]);
 
 const RESOLUTION_CONFIG_FILE =
   /^(?:package\.json|package-lock\.json|npm-shrinkwrap\.json|yarn\.lock|pnpm-lock\.yaml|bun\.lockb?|[jt]sconfig(?:\.[^/]+)?\.json)$/;
 
-const RESOLVE_OPTION_KEYS = [
-  "alias",
-  "extensions",
-  "mainFields",
-  "exportsFields",
-  "conditionNames",
-  "modules",
-  "symlinks",
-];
+const IGNORED_RESOLVE_OPTION_KEYS = new Set([
+  "fileSystem",
+  "bustTheCache",
+  "useSyncFileSystemCalls",
+  "cachedInputFileSystem",
+  "cache",
+  "cacheWithContext",
+  "plugins",
+]);
 
 const CRUISE_OPTION_KEYS = [
   "parser",
@@ -55,20 +44,105 @@ const CRUISE_OPTION_KEYS = [
   "detectImportsInAmbientModules",
   "detectJSDocImports",
   "detectProcessBuiltinModuleCalls",
+  "enhancedResolveOptions",
+  "exoticRequireStrings",
   "tsConfig",
   "webpackConfig",
   "babelConfig",
 ];
 
 /**
- * @param {Record<string, any> | undefined} pOptions
+ * @param {Iterable<string>} pExtensions
+ * @returns {string[]}
+ */
+function normalizeStemExtensions(pExtensions) {
+  return Array.from(
+    new Set(
+      Array.from(pExtensions).filter(
+        (pExt) => typeof pExt === "string" && pExt.startsWith("."),
+      ),
+    ),
+  ).sort((pLeft, pRight) => pRight.length - pLeft.length);
+}
+
+const DEFAULT_STEM_EXTENSIONS = normalizeStemExtensions([
+  ...EXTENSION2AVAILABLE.keys(),
+  ".json",
+]);
+
+/**
+ * @param {unknown} pValue
+ * @returns {boolean}
+ */
+function isPlainSerializable(pValue) {
+  if (
+    pValue === null ||
+    pValue === undefined ||
+    typeof pValue === "string" ||
+    typeof pValue === "number" ||
+    typeof pValue === "boolean"
+  ) {
+    return true;
+  }
+  if (Array.isArray(pValue)) {
+    return pValue.every(isPlainSerializable);
+  }
+  if (typeof pValue === "object") {
+    const lProto = Object.getPrototypeOf(pValue);
+    return (
+      (lProto === Object.prototype || lProto === null) &&
+      Object.values(pValue).every(isPlainSerializable)
+    );
+  }
+  return false;
+}
+
+/**
+ * @param {Record<string, any> | undefined} pResolveOptions
+ * @returns {{ ok: boolean, value: Record<string, any> | null }}
+ */
+function extractSerializableResolveOptions(pResolveOptions) {
+  if (!pResolveOptions) {
+    return { ok: true, value: null };
+  }
+  /** @type {Record<string, any>} */
+  const lPicked = {};
+  for (const lKey of Object.keys(pResolveOptions).sort()) {
+    if (!IGNORED_RESOLVE_OPTION_KEYS.has(lKey)) {
+      const lValue = pResolveOptions[lKey];
+      if (!isPlainSerializable(lValue)) {
+        return { ok: false, value: null };
+      }
+      if (lValue !== undefined) {
+        lPicked[lKey] = lValue;
+      }
+    }
+  }
+  return { ok: true, value: lPicked };
+}
+
+/**
+ * @param {IStrictCruiseOptions | undefined} pCruiseOptions
+ * @param {IResolveOptions | undefined} pResolveOptions
+ * @returns {string | null}
+ */
+function getExplicitTsConfigFileName(pCruiseOptions, pResolveOptions) {
+  if (typeof pResolveOptions?.tsConfig === "string") {
+    return pResolveOptions.tsConfig;
+  }
+  return (
+    pCruiseOptions?.tsConfig?.fileName ??
+    pCruiseOptions?.ruleSet?.options?.tsConfig?.fileName ??
+    null
+  );
+}
+
+/**
+ * @param {Record<string, any>} pOptions
  * @param {string[]} pKeys
- * @returns {Record<string, any> | null}
+ * @returns {Record<string, any>}
  */
 function pickOptionFields(pOptions, pKeys) {
-  if (!pOptions) {
-    return null;
-  }
   /** @type {Record<string, any>} */
   const lPicked = {};
   for (const lKey of pKeys) {
@@ -79,11 +153,17 @@ function pickOptionFields(pOptions, pKeys) {
 
 /**
  * @param {string} pBaseDirectory
+ * @param {string | null} pIgnoredCacheDir
  * @param {string} pRelDir
  * @param {string[]} pAcc
  * @returns {string[]}
  */
-function collectResolutionFiles(pBaseDirectory, pRelDir = "", pAcc = []) {
+function collectResolutionFiles(
+  pBaseDirectory,
+  pIgnoredCacheDir = null,
+  pRelDir = "",
+  pAcc = [],
+) {
   const lFullDir = pRelDir ? join(pBaseDirectory, pRelDir) : pBaseDirectory;
   let lEntries;
   try {
@@ -94,8 +174,17 @@ function collectResolutionFiles(pBaseDirectory, pRelDir = "", pAcc = []) {
   for (const lEntry of lEntries) {
     const lEntryRelPath = pRelDir ? `${pRelDir}/${lEntry.name}` : lEntry.name;
     if (lEntry.isDirectory()) {
-      if (!IGNORED_CONFIG_DIRS.has(lEntry.name)) {
-        collectResolutionFiles(pBaseDirectory, lEntryRelPath, pAcc);
+      if (
+        !IGNORED_CONFIG_DIRS.has(lEntry.name) &&
+        (!pIgnoredCacheDir ||
+          resolve(lFullDir, lEntry.name) !== pIgnoredCacheDir)
+      ) {
+        collectResolutionFiles(
+          pBaseDirectory,
+          pIgnoredCacheDir,
+          lEntryRelPath,
+          pAcc,
+        );
       }
     } else if (lEntry.isFile() && RESOLUTION_CONFIG_FILE.test(lEntry.name)) {
       pAcc.push(lEntryRelPath);
@@ -107,8 +196,9 @@ function collectResolutionFiles(pBaseDirectory, pRelDir = "", pAcc = []) {
 /**
  * Computes a digest over all module-resolution inputs (package.json,
  * tsconfig/jsconfig, lockfiles, resolve/transpile options, and extraction-
- * affecting cruise options). Returns `null` when custom resolve plugins are
- * present because their behavior cannot be fingerprinted reliably.
+ * affecting cruise options). Returns `null` when custom resolve plugins or
+ * non-serializable resolve options are present because their behavior cannot
+ * be fingerprinted reliably.
  *
  * @param {string} pBaseDirectory
  * @param {IStrictCruiseOptions=} pCruiseOptions
@@ -129,8 +219,20 @@ export function computeResolutionDigest(
     return null;
   }
 
+  const lSafeResolveOptionsResult =
+    extractSerializableResolveOptions(pResolveOptions);
+  if (!lSafeResolveOptionsResult.ok) {
+    return null;
+  }
+
+  const lIgnoredCacheDir = pCruiseOptions?.cache?.folder
+    ? resolve(pBaseDirectory, pCruiseOptions.cache.folder)
+    : null;
   const lHash = createHash("sha1");
-  const lFiles = collectResolutionFiles(pBaseDirectory).sort();
+  const lFiles = collectResolutionFiles(
+    pBaseDirectory,
+    lIgnoredCacheDir,
+  ).sort();
   for (const lFile of lFiles) {
     lHash.update(lFile);
     lHash.update("\0");
@@ -138,10 +240,18 @@ export function computeResolutionDigest(
     lHash.update("\n");
   }
 
-  const lSafeResolveOptions = pickOptionFields(
+  const lTsConfigFileName = getExplicitTsConfigFileName(
+    pCruiseOptions,
     pResolveOptions,
-    RESOLVE_OPTION_KEYS,
   );
+  if (lTsConfigFileName) {
+    lHash.update("tsConfig\0");
+    lHash.update(lTsConfigFileName);
+    lHash.update("\0");
+    lHash.update(getFileHashSync(resolve(pBaseDirectory, lTsConfigFileName)));
+    lHash.update("\n");
+  }
+
   const lSafeTranspileOptions = pTranspileOptions
     ? {
         tsConfigOptions: pTranspileOptions.tsConfig?.options ?? null,
@@ -160,7 +270,7 @@ export function computeResolutionDigest(
   lHash.update(
     JSON.stringify({
       transpileOptions: lSafeTranspileOptions,
-      resolveOptions: lSafeResolveOptions,
+      resolveOptions: lSafeResolveOptionsResult.value,
       cruiseOptions: lSafeCruiseOptions,
     }),
   );
@@ -187,15 +297,30 @@ export function stripAnalysisFields(pDependency) {
 }
 
 /**
+ * @param {string} pPath
+ * @param {string[]} pExtensions
+ * @returns {string}
+ */
+function stripExtension(pPath, pExtensions) {
+  for (const lExtension of pExtensions) {
+    if (pPath.endsWith(lExtension) && pPath.length > lExtension.length) {
+      return pPath.slice(0, -lExtension.length);
+    }
+  }
+  return pPath;
+}
+
+/**
  * @param {string} pFilePath
+ * @param {string[]=} pExtensions
  * @returns {string[]}
  */
-export function stemKeysForPath(pFilePath) {
+export function stemKeysForPath(
+  pFilePath,
+  pExtensions = DEFAULT_STEM_EXTENSIONS,
+) {
   const lNormalized = pFilePath.replaceAll("\\", "/");
-  const lStem = lNormalized.replace(
-    /(?:\.d\.[cm]?ts|\.[cm]?[jt]sx?|\.json)$/,
-    "",
-  );
+  const lStem = stripExtension(lNormalized, pExtensions);
   if (lStem.endsWith("/index")) {
     return [lStem, lStem.slice(0, -"/index".length)];
   }
@@ -208,9 +333,10 @@ export function stemKeysForPath(pFilePath) {
 /**
  * @param {Set<string>} pAffectedStems
  * @param {string} pFilePath
+ * @param {string[]} pExtensions
  */
-function addAffectedStems(pAffectedStems, pFilePath) {
-  for (const lKey of stemKeysForPath(pFilePath)) {
+function addAffectedStems(pAffectedStems, pFilePath, pExtensions) {
+  for (const lKey of stemKeysForPath(pFilePath, pExtensions)) {
     pAffectedStems.add(lKey);
   }
 }
@@ -219,27 +345,26 @@ function addAffectedStems(pAffectedStems, pFilePath) {
  * @param {string} pSource
  * @param {IDependency} pDependency
  * @param {Set<string>} pAddedStems
- * @param {string[]} pAddedStemList
+ * @param {string[]} pExtensions
  * @returns {boolean}
  */
 function unresolvedMayMatchAdded(
   pSource,
   pDependency,
   pAddedStems,
-  pAddedStemList,
+  pExtensions,
 ) {
   if (pAddedStems.size === 0 || !pDependency.module) {
     return false;
   }
   if (pDependency.module.startsWith(".")) {
-    const lCandidate = posixJoin(posixDirname(pSource), pDependency.module);
-    return stemKeysForPath(lCandidate).some((pKey) => pAddedStems.has(pKey));
+    const lTrimmedModule = pDependency.module.replace(/\/+$/, "");
+    const lCandidate = posixJoin(posixDirname(pSource), lTrimmedModule);
+    return stemKeysForPath(lCandidate, pExtensions).some((pKey) =>
+      pAddedStems.has(pKey),
+    );
   }
-  const lBareStem = stemKeysForPath(pDependency.module)[0];
-  const lTail = `/${lBareStem}`;
-  return pAddedStemList.some(
-    (pAddedStem) => pAddedStem === lBareStem || pAddedStem.endsWith(lTail),
-  );
+  return true;
 }
 
 /**
@@ -247,9 +372,9 @@ function unresolvedMayMatchAdded(
  * @param {IModule} pModule
  * @param {Set<string>} pDeletedFiles
  * @param {Set<string>} pAddedStems
- * @param {string[]} pAddedStemList
  * @param {Set<string>} pAffectedStems
  * @param {(pRelPath: string) => boolean} pFileExists
+ * @param {string[]} pExtensions
  * @returns {boolean}
  */
 // eslint-disable-next-line complexity
@@ -258,19 +383,14 @@ function moduleNeedsReExtraction(
   pModule,
   pDeletedFiles,
   pAddedStems,
-  pAddedStemList,
   pAffectedStems,
   pFileExists,
+  pExtensions,
 ) {
   for (const lDependency of pModule.dependencies) {
     if (lDependency.couldNotResolve) {
       if (
-        unresolvedMayMatchAdded(
-          pSource,
-          lDependency,
-          pAddedStems,
-          pAddedStemList,
-        )
+        unresolvedMayMatchAdded(pSource, lDependency, pAddedStems, pExtensions)
       ) {
         return true;
       }
@@ -279,7 +399,7 @@ function moduleNeedsReExtraction(
         pDeletedFiles.has(lDependency.resolved) ||
         !pFileExists(lDependency.resolved) ||
         (pAffectedStems.size > 0 &&
-          stemKeysForPath(lDependency.resolved).some((pKey) =>
+          stemKeysForPath(lDependency.resolved, pExtensions).some((pKey) =>
             pAffectedStems.has(pKey),
           ))
       ) {
@@ -300,6 +420,7 @@ function moduleNeedsReExtraction(
  * @param {Map<string, IModule>} pCachedModulesBySource
  * @param {string} pBaseDir
  * @param {IRevisionChange[]=} pRevisionChanges
+ * @param {Iterable<string>=} pExtensions
  * @returns {Set<string>}
  */
 export function computeDirtySources(
@@ -307,7 +428,11 @@ export function computeDirtySources(
   pCachedModulesBySource,
   pBaseDir,
   pRevisionChanges = [],
+  pExtensions,
 ) {
+  const lExtensions = pExtensions
+    ? normalizeStemExtensions(pExtensions)
+    : DEFAULT_STEM_EXTENSIONS;
   /** @type {Map<string, boolean>} */
   const lExistsCache = new Map();
   const fileExists = (pRelPath) => {
@@ -329,26 +454,24 @@ export function computeDirtySources(
   for (const lFile of pInitialSources) {
     if (!pCachedModulesBySource.has(lFile)) {
       lDirty.add(lFile);
-      addAffectedStems(lAddedStems, lFile);
-      addAffectedStems(lAffectedStems, lFile);
+      addAffectedStems(lAddedStems, lFile, lExtensions);
+      addAffectedStems(lAffectedStems, lFile, lExtensions);
     }
   }
 
   for (const lChange of pRevisionChanges) {
     if (lChange.type === "added") {
-      addAffectedStems(lAddedStems, lChange.name);
-      addAffectedStems(lAffectedStems, lChange.name);
+      addAffectedStems(lAddedStems, lChange.name, lExtensions);
+      addAffectedStems(lAffectedStems, lChange.name, lExtensions);
     }
   }
 
   for (const lSource of pCachedModulesBySource.keys()) {
     if (!fileExists(lSource)) {
       lDeletedFiles.add(lSource);
-      addAffectedStems(lAffectedStems, lSource);
+      addAffectedStems(lAffectedStems, lSource, lExtensions);
     }
   }
-
-  const lAddedStemList = Array.from(lAddedStems);
 
   for (const [lSource, lModule] of pCachedModulesBySource) {
     if (
@@ -358,9 +481,9 @@ export function computeDirtySources(
         lModule,
         lDeletedFiles,
         lAddedStems,
-        lAddedStemList,
         lAffectedStems,
         fileExists,
+        lExtensions,
       )
     ) {
       lDirty.add(lSource);
@@ -376,12 +499,18 @@ export function computeDirtySources(
  * @param {string} pBaseDir
  * @param {Map<string, IModule>} pCachedModulesBySource
  * @param {IRevisionChange[]=} pRevisionChanges
+ * @param {Iterable<string>=} pExtensions
  */
 export function createIncrementalExtractionContext(
   pBaseDir,
   pCachedModulesBySource,
   pRevisionChanges = [],
+  pExtensions,
 ) {
+  const lExtensions = pExtensions
+    ? normalizeStemExtensions(pExtensions)
+    : DEFAULT_STEM_EXTENSIONS;
+
   return {
     /**
      * @param {string[]} pInitialSources
@@ -393,6 +522,7 @@ export function createIncrementalExtractionContext(
         pCachedModulesBySource,
         pBaseDir,
         pRevisionChanges,
+        lExtensions,
       );
     },
 

@@ -1,5 +1,6 @@
 import { deepEqual, equal } from "node:assert/strict";
-import { readFileSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { brotliDecompressSync } from "node:zlib";
 import Cache from "#cache/cache.mjs";
@@ -354,6 +355,63 @@ describe("[I] cache/cache - canServeFromCache", () => {
       false,
     );
   });
+
+  it("hashes absolute rulesFile paths instead of joining them onto baseDir", async () => {
+    const lTempDir = mkdtempSync(join(tmpdir(), "depcruise-abs-rules-"));
+    const lRulesFile = join(lTempDir, "rules.cjs");
+    const lCacheFolder = join(lTempDir, "cache");
+    try {
+      writeFileSync(lRulesFile, "module.exports = { forbidden: [] };\n");
+      const lOptions = {
+        args: "src",
+        baseDir: "test/cache/__mocks__/cache",
+        rulesFile: lRulesFile,
+        cache: { folder: lCacheFolder, strategy: "content" },
+      };
+      const lSeeded = {
+        modules: [],
+        summary: { optionsUsed: lOptions },
+        revisionData: {
+          cacheFormatVersion: 18.5,
+          SHA1: "unknown-in-content-cache-strategy",
+          changes: [],
+        },
+      };
+      const lWriter = new Cache("content");
+      await lWriter.canServeFromCache(lOptions, lSeeded, {
+        SHA1: "unknown-in-content-cache-strategy",
+        changes: [],
+      });
+      await lWriter.write(lCacheFolder, lSeeded);
+      const lWritten = await lWriter.read(lCacheFolder);
+
+      // Unchanged absolute rulesFile -> cache hit
+      const lHit = new Cache("content");
+      equal(
+        await lHit.canServeFromCache(lOptions, lWritten, {
+          SHA1: "unknown-in-content-cache-strategy",
+          changes: [],
+        }),
+        true,
+      );
+
+      // Edited absolute rulesFile -> ruleSetDigest changes -> cache miss
+      writeFileSync(
+        lRulesFile,
+        "module.exports = { forbidden: [{ name: 'r1' }] };\n",
+      );
+      const lMiss = new Cache("content");
+      equal(
+        await lMiss.canServeFromCache(lOptions, lWritten, {
+          SHA1: "unknown-in-content-cache-strategy",
+          changes: [],
+        }),
+        false,
+      );
+    } finally {
+      rmSync(lTempDir, { recursive: true, force: true });
+    }
+  });
 });
 
 describe("[I] cache/cache - getIncrementalExtractionContext", () => {
@@ -504,6 +562,49 @@ describe("[I] cache/cache - getIncrementalExtractionContext", () => {
     );
     equal(typeof lContext?.getDirtySources, "function");
     equal(typeof lContext?.getReusableModule, "function");
+
+    // Bails out when focus or exclude.dynamic could have scrubbed cached dependencies
+    equal(
+      lFreshCache.getIncrementalExtractionContext(
+        { ...lOptionsNoBaseDir, focus: { path: "^src/a\\.js$" } },
+        lWritten,
+      ),
+      null,
+    );
+    equal(
+      lFreshCache.getIncrementalExtractionContext(lOptionsNoBaseDir, {
+        ...lWritten,
+        summary: {
+          ...lWritten.summary,
+          optionsUsed: {
+            ...lWritten.summary.optionsUsed,
+            focus: { path: "^src/a\\.js$" },
+          },
+        },
+      }),
+      null,
+    );
+    equal(
+      lFreshCache.getIncrementalExtractionContext(
+        { ...lOptionsNoBaseDir, exclude: { dynamic: true } },
+        lWritten,
+      ),
+      null,
+    );
+    equal(
+      lFreshCache.getIncrementalExtractionContext(lOptionsNoBaseDir, {
+        ...lWritten,
+        summary: {
+          ...lWritten.summary,
+          optionsUsed: {
+            ...lWritten.summary.optionsUsed,
+            exclude: { dynamic: false },
+          },
+        },
+      }),
+      null,
+    );
+
     rmSync(lTempFolder, { recursive: true, force: true });
   });
 });

@@ -1,7 +1,7 @@
 // @ts-check
 import { createHash } from "node:crypto";
 import { readFile, mkdir, writeFile } from "node:fs/promises";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import {
   brotliCompressSync,
   brotliDecompressSync,
@@ -19,7 +19,10 @@ import {
   computeResolutionDigest,
   createIncrementalExtractionContext,
 } from "./incremental-extraction.mjs";
-import { scannableExtensions } from "#extract/transpile/meta.mjs";
+import {
+  EXTENSION2AVAILABLE,
+  scannableExtensions,
+} from "#extract/transpile/meta.mjs";
 import { bus } from "#utl/bus.mjs";
 
 /**
@@ -56,7 +59,7 @@ function computeRuleSetDigest(pCruiseOptions) {
     lHash.update("\0");
     lHash.update(
       getFileHashSync(
-        join(pCruiseOptions.baseDir || ".", pCruiseOptions.rulesFile),
+        resolve(pCruiseOptions.baseDir || ".", pCruiseOptions.rulesFile),
       ),
     );
   }
@@ -65,6 +68,35 @@ function computeRuleSetDigest(pCruiseOptions) {
     lHash.update(JSON.stringify(pCruiseOptions.ruleSet));
   }
   return lHash.digest("base64");
+}
+
+/**
+ * @param {IStrictCruiseOptions} pCruiseOptions
+ * @param {IStrictCruiseOptions=} pCachedOptions
+ * @returns {boolean}
+ */
+function hasScrubbedDependencies(pCruiseOptions, pCachedOptions) {
+  return Boolean(
+    pCruiseOptions.focus ||
+    pCachedOptions?.focus ||
+    Object.hasOwn(pCruiseOptions.exclude ?? {}, "dynamic") ||
+    Object.hasOwn(pCachedOptions?.exclude ?? {}, "dynamic"),
+  );
+}
+
+/**
+ * @param {IStrictCruiseOptions} pCruiseOptions
+ * @param {IResolveOptions=} pResolveOptions
+ * @returns {string[]}
+ */
+function collectStemExtensions(pCruiseOptions, pResolveOptions) {
+  return [
+    ...EXTENSION2AVAILABLE.keys(),
+    ".json",
+    ...(pCruiseOptions.extraExtensionsToScan ?? []),
+    ...(pCruiseOptions.enhancedResolveOptions?.extensions ?? []),
+    ...(pResolveOptions?.extensions ?? []),
+  ];
 }
 
 export default class Cache {
@@ -179,6 +211,10 @@ export default class Cache {
     if (
       pCruiseOptions.cache?.strategy !== "content" ||
       pCruiseOptions.maxDepth > 0 ||
+      hasScrubbedDependencies(
+        pCruiseOptions,
+        pCachedCruiseResult.summary?.optionsUsed,
+      ) ||
       !this.cacheFormatVersionCompatible(pCachedCruiseResult) ||
       !optionsAreCompatible(
         pCachedCruiseResult.summary.optionsUsed,
@@ -220,6 +256,7 @@ export default class Cache {
       lBaseDir,
       lCachedModulesBySource,
       this.#revisionData?.changes,
+      collectStemExtensions(pCruiseOptions, pResolveOptions),
     );
   }
 

@@ -2,6 +2,7 @@ import { deepEqual, equal, notDeepStrictEqual, ok } from "node:assert/strict";
 import {
   mkdirSync,
   mkdtempSync,
+  readFileSync,
   realpathSync,
   rmSync,
   unlinkSync,
@@ -135,11 +136,13 @@ describe("[E] main.cruise - incremental content cache parity", () => {
     try {
       process.chdir(lWorkspace);
       const lResult = await cruise(
-        ["src"],
+        pOptions.files ?? ["src"],
         {
           validate: true,
           metrics: true,
           experimentalStats: true,
+          ...(pOptions.focus ? { focus: pOptions.focus } : {}),
+          ...(pOptions.exclude ? { exclude: pOptions.exclude } : {}),
           ruleSet: pOptions.ruleSet ?? {
             forbidden: [
               {
@@ -165,7 +168,7 @@ describe("[E] main.cruise - incremental content cache parity", () => {
               }
             : {}),
         },
-        { bustTheCache: true },
+        { bustTheCache: true, ...(pOptions.resolveOptions ?? {}) },
         {},
       );
       ok(validateCruiseResult(lResult.output));
@@ -346,5 +349,155 @@ describe("[E] main.cruise - incremental content cache parity", () => {
       violationSignatures(lIncRule)[0],
       "no-app-to-helper-index|src/ui/app.js|src/ui/helper/index.js",
     );
+  });
+
+  it("reuses unchanged cached modules during incremental cruise rather than falling back to full extraction", async () => {
+    writeSource("package.json", JSON.stringify({ name: "reuse-probe" }));
+    writeSource("src/clean.js", "export const clean = 1;\n");
+    writeSource("src/edited.js", "export const edited = 1;\n");
+
+    const lCacheFolder = join(lWorkspace, ".depcruise-cache");
+    const lCacheFile = join(lCacheFolder, "cache.json");
+
+    await runCruise({ cacheFolder: lCacheFolder });
+
+    // Inject a recognizable sentinel into src/clean.js's cached experimentalStats
+    // while keeping its real checksum intact, then edit src/edited.js so the run
+    // misses the full cache and takes the incremental extraction path.
+    const lCacheJson = JSON.parse(readFileSync(lCacheFile, "utf8"));
+    const lCachedClean = lCacheJson.modules.find(
+      (pMod) => pMod.source === "src/clean.js",
+    );
+    lCachedClean.experimentalStats = {
+      size: 999999,
+      topLevelStatementCount: 42,
+    };
+    writeFileSync(lCacheFile, JSON.stringify(lCacheJson));
+
+    writeSource(
+      "src/edited.js",
+      "export const edited = 2;\nexport const extra = 3;\n",
+    );
+
+    const lIncremental = await runCruise({ cacheFolder: lCacheFolder });
+    const lCleanAfter = lIncremental.modules.find(
+      (pMod) => pMod.source === "src/clean.js",
+    );
+    const lEditedAfter = lIncremental.modules.find(
+      (pMod) => pMod.source === "src/edited.js",
+    );
+
+    // Unchanged module MUST come from cache (sentinel preserved)
+    deepEqual(lCleanAfter.experimentalStats, {
+      size: 999999,
+      topLevelStatementCount: 42,
+    });
+    // Modified module MUST be re-extracted from disk
+    equal(lEditedAfter.experimentalStats.topLevelStatementCount, 2);
+  });
+
+  it("matches cold cruise when focus or exclude.dynamic is enabled (bails out of incremental reuse)", async () => {
+    writeSource("package.json", JSON.stringify({ name: "scrub-fixture" }));
+    writeSource(
+      "src/a.js",
+      "import { b } from './b.js';\nexport const a = b;\n",
+    );
+    writeSource(
+      "src/b.js",
+      "import { c } from './c.js';\nexport const b = c;\n",
+    );
+    writeSource("src/c.js", "export const c = 1;\n");
+
+    const lFocusCache = join(lWorkspace, ".cache-focus");
+    const lFocus = { path: "^src/a\\.js$", depth: 1 };
+    await runCruise({ cacheFolder: lFocusCache, focus: lFocus });
+
+    // Edit src/a.js to also import src/c.js -> src/b.js -> src/c.js must not vanish
+    writeSource(
+      "src/a.js",
+      "import { b } from './b.js';\nimport { c } from './c.js';\nexport const a = b + c;\n",
+    );
+    const lCachedFocus = await runCruise({
+      cacheFolder: lFocusCache,
+      focus: lFocus,
+    });
+    const lColdFocus = await runCruise({ focus: lFocus });
+    deepEqual(
+      stripRevisionAndChecksums(lCachedFocus),
+      stripRevisionAndChecksums(lColdFocus),
+    );
+
+    // exclude.dynamic: entry dynamically imports a followable file outside initial sources
+    writeSource(
+      "src/entry.js",
+      "export const load = () => import('../outside/hidden.js');\n",
+    );
+    writeSource("outside/hidden.js", "export const hidden = 1;\n");
+    const lDynCache = join(lWorkspace, ".cache-dynamic");
+    const lExclude = { dynamic: true };
+    await runCruise({
+      files: ["src/entry.js"],
+      cacheFolder: lDynCache,
+      exclude: lExclude,
+    });
+    writeSource("outside/hidden.js", "export const hidden = 2;\n");
+    const lCachedDyn = await runCruise({
+      files: ["src/entry.js"],
+      cacheFolder: lDynCache,
+      exclude: lExclude,
+    });
+    const lColdDyn = await runCruise({
+      files: ["src/entry.js"],
+      exclude: lExclude,
+    });
+    deepEqual(
+      stripRevisionAndChecksums(lCachedDyn),
+      stripRevisionAndChecksums(lColdDyn),
+    );
+  });
+
+  it("re-extracts trailing-slash and subpath-aliased unresolved imports once targets are added", async () => {
+    writeSource(
+      "package.json",
+      JSON.stringify({
+        name: "alias-fixture",
+        imports: { "#utl/*": "./src/utl/*" },
+      }),
+    );
+    writeSource(
+      "src/ui/app.js",
+      "import { later } from './later/';\nimport { helper } from '#utl/added.js';\nexport const app = later + helper;\n",
+    );
+    writeSource("src/secret/vault.js", "export const secret = 1;\n");
+
+    const lCacheFolder = join(lWorkspace, ".cache-alias");
+    const lResolveOptions = { importsFields: ["imports"] };
+
+    // Seed with both imports unresolved
+    const lSeeded = await runCruise({
+      cacheFolder: lCacheFolder,
+      resolveOptions: lResolveOptions,
+    });
+    deepEqual(violationSignatures(lSeeded), []);
+
+    // Add both targets (trailing-slash directory index & subpath-aliased module)
+    writeSource("src/ui/later/index.js", "export const later = 1;\n");
+    writeSource(
+      "src/utl/added.js",
+      "import { secret } from '../secret/vault.js';\nexport const helper = secret;\n",
+    );
+
+    const lIncResolved = await runCruise({
+      cacheFolder: lCacheFolder,
+      resolveOptions: lResolveOptions,
+    });
+    const lColdResolved = await runCruise({ resolveOptions: lResolveOptions });
+    deepEqual(
+      stripRevisionAndChecksums(lIncResolved),
+      stripRevisionAndChecksums(lColdResolved),
+    );
+    deepEqual(violationSignatures(lIncResolved), [
+      "ui-cannot-reach-secret|src/ui/app.js|src/secret/vault.js",
+    ]);
   });
 });

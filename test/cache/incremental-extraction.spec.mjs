@@ -2,6 +2,7 @@ import { deepEqual, equal, notEqual, ok } from "node:assert/strict";
 import {
   mkdirSync,
   mkdtempSync,
+  realpathSync,
   rmSync,
   unlinkSync,
   writeFileSync,
@@ -16,6 +17,9 @@ import {
   stemKeysForPath,
   stripAnalysisFields,
 } from "#cache/incremental-extraction.mjs";
+import extract from "#extract/index.mjs";
+import normalizeResolveOptions from "#main/resolve-options/normalize.mjs";
+import { normalizeCruiseOptions } from "#main/options/normalize.mjs";
 
 function writeFiles(pRoot, pFiles) {
   for (const [lRelPath, lContent] of Object.entries(pFiles)) {
@@ -69,6 +73,13 @@ describe("[U] cache/incremental-extraction - helpers", () => {
     ]);
     deepEqual(stemKeysForPath("index.js"), ["index", "."]);
     deepEqual(stemKeysForPath("data/config.json"), ["data/config"]);
+    deepEqual(stemKeysForPath("src/ui/widget.vue"), ["src/ui/widget"]);
+    deepEqual(stemKeysForPath("src/ui/widget.svelte"), ["src/ui/widget"]);
+    deepEqual(stemKeysForPath("src/notes.coffee.md"), ["src/notes"]);
+    deepEqual(stemKeysForPath("src/ui/page.astro", [".astro"]), [
+      "src/ui/page",
+    ]);
+    deepEqual(stemKeysForPath(".js"), [".js"]);
   });
 });
 
@@ -84,7 +95,7 @@ describe("[I] cache/incremental-extraction - computeResolutionDigest", () => {
     rmSync(lTempDir, { recursive: true, force: true });
   });
 
-  it("returns null when custom resolve plugins are configured", () => {
+  it("returns null when custom resolve plugins or non-serializable resolve options are configured", () => {
     equal(
       computeResolutionDigest(
         lTempDir,
@@ -94,6 +105,172 @@ describe("[I] cache/incremental-extraction - computeResolutionDigest", () => {
       ),
       null,
     );
+    equal(
+      computeResolutionDigest(lTempDir, {}, {}, { customFn: () => "dynamic" }),
+      null,
+    );
+    equal(
+      computeResolutionDigest(lTempDir, {}, {}, { nested: [/^src\//] }),
+      null,
+    );
+  });
+
+  it("fingerprints all resolution-affecting pResolveOptions fields while ignoring runtime keys", () => {
+    const lBaseline = computeResolutionDigest(
+      lTempDir,
+      {},
+      {},
+      {
+        extensions: [".ts", ".js"],
+        extensionAlias: { ".js": [".ts", ".js"] },
+        aliasFields: ["browser"],
+        mainFiles: ["index"],
+        importsFields: ["imports"],
+        fileSystem: { readFileSync: () => "" },
+        bustTheCache: true,
+        ignoredUndefined: undefined,
+      },
+    );
+    ok(typeof lBaseline === "string");
+
+    // Different runtime/cache fields produce the same digest
+    const lSameRuntime = computeResolutionDigest(
+      lTempDir,
+      {},
+      {},
+      {
+        importsFields: ["imports"],
+        mainFiles: ["index"],
+        aliasFields: ["browser"],
+        extensionAlias: { ".js": [".ts", ".js"] },
+        extensions: [".ts", ".js"],
+        fileSystem: { readFileSync: () => "other" },
+        bustTheCache: false,
+        cache: true,
+      },
+    );
+    equal(lSameRuntime, lBaseline);
+
+    // Changing extensionAlias, aliasFields, mainFiles, or importsFields changes digest
+    notEqual(
+      computeResolutionDigest(
+        lTempDir,
+        {},
+        {},
+        {
+          extensions: [".ts", ".js"],
+          extensionAlias: { ".js": [".mts", ".js"] },
+          aliasFields: ["browser"],
+          mainFiles: ["index"],
+          importsFields: ["imports"],
+        },
+      ),
+      lBaseline,
+    );
+    notEqual(
+      computeResolutionDigest(
+        lTempDir,
+        {},
+        {},
+        {
+          extensions: [".ts", ".js"],
+          extensionAlias: { ".js": [".ts", ".js"] },
+          aliasFields: ["module"],
+          mainFiles: ["index"],
+          importsFields: ["imports"],
+        },
+      ),
+      lBaseline,
+    );
+    notEqual(
+      computeResolutionDigest(
+        lTempDir,
+        {},
+        {},
+        {
+          extensions: [".ts", ".js"],
+          extensionAlias: { ".js": [".ts", ".js"] },
+          aliasFields: ["browser"],
+          mainFiles: ["main"],
+          importsFields: ["imports"],
+        },
+      ),
+      lBaseline,
+    );
+    notEqual(
+      computeResolutionDigest(
+        lTempDir,
+        {},
+        {},
+        {
+          extensions: [".ts", ".js"],
+          extensionAlias: { ".js": [".ts", ".js"] },
+          aliasFields: ["browser"],
+          mainFiles: ["index"],
+          importsFields: ["customImports"],
+        },
+      ),
+      lBaseline,
+    );
+  });
+
+  it("scans project dirs like dist/build, skips configured cache folder, and hashes explicit tsConfig fileName", () => {
+    const lProjectDir = join(lTempDir, "project");
+    const lExternalTsConfig = join(lTempDir, "custom-ts-paths.json");
+    writeFiles(lProjectDir, {
+      "package.json": JSON.stringify({ name: "proj" }),
+      "dist/package.json": JSON.stringify({ type: "module" }),
+      ".my-cache/package.json": JSON.stringify({ ignored: true }),
+    });
+    writeFileSync(
+      lExternalTsConfig,
+      JSON.stringify({ compilerOptions: { paths: { "@app/*": ["src/*"] } } }),
+    );
+
+    const lOptions = {
+      cache: { folder: ".my-cache", strategy: "content" },
+      tsConfig: { fileName: "../custom-ts-paths.json" },
+    };
+    const lBaseline = computeResolutionDigest(lProjectDir, lOptions);
+    ok(typeof lBaseline === "string");
+
+    // Editing package.json inside configured cache folder does NOT change digest
+    writeFiles(lProjectDir, {
+      ".my-cache/package.json": JSON.stringify({ ignored: "updated" }),
+    });
+    clearHashesCache();
+    equal(computeResolutionDigest(lProjectDir, lOptions), lBaseline);
+
+    // Editing package.json inside dist/ DOES change digest
+    writeFiles(lProjectDir, {
+      "dist/package.json": JSON.stringify({ type: "commonjs" }),
+    });
+    clearHashesCache();
+    const lAfterDistEdit = computeResolutionDigest(lProjectDir, lOptions);
+    notEqual(lAfterDistEdit, lBaseline);
+
+    // Editing external custom-named tsConfig.fileName DOES change digest
+    writeFileSync(
+      lExternalTsConfig,
+      JSON.stringify({ compilerOptions: { paths: { "@app/*": ["lib/*"] } } }),
+    );
+    clearHashesCache();
+    notEqual(computeResolutionDigest(lProjectDir, lOptions), lAfterDistEdit);
+
+    // Also covers resolveOptions.tsConfig and ruleSet.options.tsConfig.fileName
+    const lViaResolve = computeResolutionDigest(
+      lProjectDir,
+      {},
+      {},
+      { tsConfig: lExternalTsConfig },
+    );
+    const lViaRuleSet = computeResolutionDigest(lProjectDir, {
+      ruleSet: {
+        options: { tsConfig: { fileName: "../custom-ts-paths.json" } },
+      },
+    });
+    ok(typeof lViaResolve === "string");
+    ok(typeof lViaRuleSet === "string");
   });
 
   it("handles missing base directories and omitted option objects gracefully", () => {
@@ -403,6 +580,134 @@ describe("[I] cache/incremental-extraction - computeDirtySources & context", () 
     ok(lDirtyAfterDelete.has("src/shadow-importer.js"));
   });
 
+  it("marks aliased/subpath, trailing-slash, and non-JS/TS extension importers dirty", () => {
+    writeFiles(lTempDir, {
+      "src/alias-importer.js": "import '#utl/new-helper.mjs';\n",
+      "src/trailing-slash.js": "import './later/';\n",
+      "src/root-slash.js": "import './';\n",
+      "src/vue-shadow.js": "import './widget';\n",
+      "src/widget/index.js": "export default 1;\n",
+      "src/widget.vue": "<script>export default 2;</script>\n",
+      "src/astro-importer.js": "import './page';\n",
+      "src/page.astro": "---\n---\n",
+      "src/later/index.js": "export const later = 1;\n",
+      "src/index.js": "export const root = 1;\n",
+      "src/utl/new-helper.mjs": "export const helper = 1;\n",
+    });
+
+    const lCached = new Map([
+      [
+        "src/alias-importer.js",
+        {
+          source: "src/alias-importer.js",
+          checksum: getFileHashSync(join(lTempDir, "src/alias-importer.js")),
+          dependencies: [
+            {
+              module: "#utl/new-helper.mjs",
+              resolved: "#utl/new-helper.mjs",
+              coreModule: false,
+              couldNotResolve: true,
+            },
+          ],
+        },
+      ],
+      [
+        "src/trailing-slash.js",
+        {
+          source: "src/trailing-slash.js",
+          checksum: getFileHashSync(join(lTempDir, "src/trailing-slash.js")),
+          dependencies: [
+            {
+              module: "./later/",
+              resolved: "./later/",
+              coreModule: false,
+              couldNotResolve: true,
+            },
+          ],
+        },
+      ],
+      [
+        "src/root-slash.js",
+        {
+          source: "src/root-slash.js",
+          checksum: getFileHashSync(join(lTempDir, "src/root-slash.js")),
+          dependencies: [
+            {
+              module: "./",
+              resolved: "./",
+              coreModule: false,
+              couldNotResolve: true,
+            },
+          ],
+        },
+      ],
+      [
+        "src/vue-shadow.js",
+        {
+          source: "src/vue-shadow.js",
+          checksum: getFileHashSync(join(lTempDir, "src/vue-shadow.js")),
+          dependencies: [
+            {
+              module: "./widget",
+              resolved: "src/widget/index.js",
+              coreModule: false,
+              couldNotResolve: false,
+            },
+          ],
+        },
+      ],
+      [
+        "src/widget/index.js",
+        {
+          source: "src/widget/index.js",
+          checksum: getFileHashSync(join(lTempDir, "src/widget/index.js")),
+          dependencies: [],
+        },
+      ],
+      [
+        "src/astro-importer.js",
+        {
+          source: "src/astro-importer.js",
+          checksum: getFileHashSync(join(lTempDir, "src/astro-importer.js")),
+          dependencies: [
+            {
+              module: "./page",
+              resolved: "./page",
+              coreModule: false,
+              couldNotResolve: true,
+            },
+          ],
+        },
+      ],
+    ]);
+
+    const lDirty = computeDirtySources(
+      [
+        "src/alias-importer.js",
+        "src/trailing-slash.js",
+        "src/root-slash.js",
+        "src/vue-shadow.js",
+        "src/widget/index.js",
+        "src/widget.vue",
+        "src/astro-importer.js",
+        "src/page.astro",
+        "src/later/index.js",
+        "src/index.js",
+        "src/utl/new-helper.mjs",
+      ],
+      lCached,
+      lTempDir,
+      [],
+      [".js", ".mjs", ".vue", ".astro"],
+    );
+
+    ok(lDirty.has("src/alias-importer.js"));
+    ok(lDirty.has("src/trailing-slash.js"));
+    ok(lDirty.has("src/root-slash.js"));
+    ok(lDirty.has("src/vue-shadow.js"));
+    ok(lDirty.has("src/astro-importer.js"));
+  });
+
   it("handles unresolved dependency when no files were added", () => {
     writeFiles(lTempDir, {
       "src/a.js": "import './missing';\n",
@@ -427,5 +732,85 @@ describe("[I] cache/incremental-extraction - computeDirtySources & context", () 
 
     const lDirty = computeDirtySources(["src/a.js"], lCached, lTempDir);
     equal(lDirty.size, 0);
+  });
+
+  it("extract() serves clean modules via getReusableModule without re-parsing and re-extracts dirty modules", async () => {
+    const lRealTempDir = realpathSync(lTempDir);
+    writeFiles(lRealTempDir, {
+      "src/clean.js": "import './real-dep.js';\nexport const clean = 1;\n",
+      "src/dirty.js": "import './real-dep.js';\nexport const dirty = 1;\n",
+      "src/real-dep.js": "export const dep = 1;\n",
+    });
+
+    const lPrevCwd = process.cwd();
+    const lReusedLookups = [];
+    const lSyntheticDep = {
+      module: "./from-cache.js",
+      resolved: "src/from-cache.js",
+      coreModule: false,
+      followable: false,
+      couldNotResolve: false,
+      dependencyTypes: ["local"],
+      dynamic: false,
+      exoticallyRequired: false,
+      moduleSystem: "es6",
+    };
+    const lInstrumentedCache = {
+      getDirtySources() {
+        return new Set(["src/dirty.js"]);
+      },
+      getReusableModule(pFileName) {
+        lReusedLookups.push(pFileName);
+        if (pFileName === "src/clean.js") {
+          return {
+            dependencies: [lSyntheticDep],
+            experimentalStats: { size: 777, topLevelStatementCount: 9 },
+          };
+        }
+        return null;
+      },
+    };
+
+    try {
+      process.chdir(lRealTempDir);
+      const lCruiseOptions = normalizeCruiseOptions(
+        { experimentalStats: true },
+        ["src"],
+      );
+      const lResolveOptions = await normalizeResolveOptions(
+        { bustTheCache: true },
+        lCruiseOptions,
+      );
+      const lModules = extract(
+        ["src"],
+        lCruiseOptions,
+        lResolveOptions,
+        {},
+        lInstrumentedCache,
+      );
+
+      // Clean module was served directly from incremental cache (not re-parsed from disk)
+      ok(lReusedLookups.includes("src/clean.js"));
+      equal(lReusedLookups.includes("src/dirty.js"), false);
+
+      const lCleanMod = lModules.find((pM) => pM.source === "src/clean.js");
+      deepEqual(
+        lCleanMod.dependencies.map((pD) => pD.resolved),
+        ["src/from-cache.js"],
+      );
+      deepEqual(lCleanMod.experimentalStats, {
+        size: 777,
+        topLevelStatementCount: 9,
+      });
+
+      // Dirty module was re-extracted from disk
+      const lDirtyMod = lModules.find((pM) => pM.source === "src/dirty.js");
+      deepEqual(
+        lDirtyMod.dependencies.map((pD) => pD.resolved),
+        ["src/real-dep.js"],
+      );
+    } finally {
+      process.chdir(lPrevCwd);
+    }
   });
 });
