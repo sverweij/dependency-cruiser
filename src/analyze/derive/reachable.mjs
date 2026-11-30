@@ -3,7 +3,6 @@ import {
   matchToModulePath,
   matchToModulePathNot,
 } from "#validate/matchers.mjs";
-import IndexedModuleGraph from "#graph-utl/indexed-module-graph.mjs";
 import { getCachedRegExp, extractGroups } from "#utl/regex-util.mjs";
 
 function isReachableRule(pRule) {
@@ -51,23 +50,23 @@ function isModuleInRuleTo(pRule, pModuleTo, pModuleFrom) {
   );
 }
 
-function mergeReachableProperties(pModule, pRule, pPath, pModuleFrom) {
+function mergeReachableProperties(pModule, pRule, pIsReachable, pModuleFrom) {
   const lReachables = pModule.reachable || [];
   const lIndexExistingReachable = lReachables.findIndex(
     (pReachable) => pReachable.asDefinedInRule === pRule.name,
   );
-  const lIsReachable = pPath.length > 0;
 
   if (lIndexExistingReachable > -1) {
     lReachables[lIndexExistingReachable].value =
-      lReachables[lIndexExistingReachable].value || lIsReachable;
+      lReachables[lIndexExistingReachable].value || pIsReachable;
     return lReachables;
   }
-  return lReachables.concat({
-    value: lIsReachable,
+  lReachables.push({
+    value: pIsReachable,
     asDefinedInRule: pRule.name,
     matchedFrom: pModuleFrom,
   });
+  return lReachables;
 }
 
 function mergeReachesProperties(pFromModule, pToModule, pRule, pPath) {
@@ -77,25 +76,20 @@ function mergeReachesProperties(pFromModule, pToModule, pRule, pPath) {
   );
 
   if (lIndexExistingReachable > -1) {
-    lReaches[lIndexExistingReachable].modules = (
-      lReaches[lIndexExistingReachable].modules /* c8 ignore next */ || []
-    ).concat({
+    const lModules =
+      lReaches[lIndexExistingReachable].modules /* c8 ignore next */ || [];
+    lModules.push({
       source: pToModule.source,
       via: pPath,
     });
+    lReaches[lIndexExistingReachable].modules = lModules;
     return lReaches;
   }
-  return lReaches.concat({
+  lReaches.push({
     asDefinedInRule: pRule.name,
     modules: [{ source: pToModule.source, via: pPath }],
   });
-}
-
-function shouldAddReaches(pRule, pModule) {
-  return (
-    (pRule.to.reachable === true || pRule.name === "not-in-allowed") &&
-    isModuleInRuleFrom(pRule)(pModule)
-  );
+  return lReaches;
 }
 
 function hasCapturingGroups(pRule) {
@@ -106,43 +100,182 @@ function hasCapturingGroups(pRule) {
     lCapturingGroupPlaceholderRe.test(pRule?.to?.pathNot ?? "")
   );
 }
-function shouldAddReachable(pRule, pModuleTo, pGraph) {
-  let lReturnValue = false;
 
-  if (
-    pRule.to.reachable === false ||
-    pRule.name === "not-in-allowed" ||
-    pRule.module
-  ) {
-    if (hasCapturingGroups(pRule)) {
-      const lModulesFrom = pGraph.filter(isModuleInRuleFrom(pRule));
+function buildGraphMaps(pGraph) {
+  const lForwardMap = new Map();
+  const lReverseMap = new Map();
 
-      lReturnValue = lModulesFrom.some((pModuleFrom) =>
-        isModuleInRuleTo(pRule, pModuleTo, pModuleFrom),
-      );
-    } else {
-      lReturnValue = isModuleInRuleTo(pRule, pModuleTo);
+  for (const lModule of pGraph) {
+    const lEdges = (lModule.dependencies ?? []).map((pDependency) => ({
+      name: pDependency.resolved,
+      dependencyTypes: pDependency.dependencyTypes ?? [],
+    }));
+
+    lForwardMap.set(lModule.source, lEdges);
+    for (const lEdge of lEdges) {
+      let lPredecessors = lReverseMap.get(lEdge.name);
+      if (!lPredecessors) {
+        lPredecessors = [];
+        lReverseMap.set(lEdge.name, lPredecessors);
+      }
+      lPredecessors.push(lModule.source);
     }
   }
-  return lReturnValue;
+
+  return { forwardMap: lForwardMap, reverseMap: lReverseMap };
 }
 
-function addReachesToModule(pModule, pGraph, pIndexedGraph, pReachableRule) {
-  for (const lToModule of pGraph) {
+function enqueuePredecessors(pNode, pReverseMap, pVisited, pQueue) {
+  const lPredecessors = pReverseMap.get(pNode);
+  if (!lPredecessors) {
+    return;
+  }
+  for (const lPredecessor of lPredecessors) {
+    if (!pVisited.has(lPredecessor)) {
+      pVisited.add(lPredecessor);
+      pQueue.push(lPredecessor);
+    }
+  }
+}
+
+function computeCanReachSet(pTargetSources, pReverseMap) {
+  const lCanReach = new Set();
+  const lQueue = [];
+
+  for (const lTarget of pTargetSources) {
+    enqueuePredecessors(lTarget, pReverseMap, lCanReach, lQueue);
+  }
+
+  let lHead = 0;
+  while (lHead < lQueue.length) {
+    enqueuePredecessors(lQueue[lHead++], pReverseMap, lCanReach, lQueue);
+  }
+
+  return lCanReach;
+}
+
+function recordOrigin(pTarget, pOrigin, pOrigins, pQueue) {
+  const lTargetOrigins = pOrigins.get(pTarget);
+  if (!lTargetOrigins) {
+    pOrigins.set(pTarget, [pOrigin]);
+    pQueue.push([pTarget, pOrigin]);
+  } else if (lTargetOrigins.length < 2 && lTargetOrigins[0] !== pOrigin) {
+    lTargetOrigins.push(pOrigin);
+    pQueue.push([pTarget, pOrigin]);
+  }
+}
+
+/**
+ * Multi-source forward BFS recording up to two distinct origin `from` modules
+ * per visited node (via paths of length >= 1). Keeping up to two origins lets
+ * us answer in O(1) whether a node is reachable from some `from` module other
+ * than itself, while bounding total work to O(|V| + |E|).
+ */
+function computeReachableOrigins(pFromSources, pForwardMap) {
+  const lOrigins = new Map();
+  const lQueue = [];
+
+  for (const lFrom of pFromSources) {
+    for (const lEdge of pForwardMap.get(lFrom)) {
+      recordOrigin(lEdge.name, lFrom, lOrigins, lQueue);
+    }
+  }
+
+  let lHead = 0;
+  while (lHead < lQueue.length) {
+    const [lCurrent, lOrigin] = lQueue[lHead++];
+    for (const lEdge of pForwardMap.get(lCurrent) ?? []) {
+      recordOrigin(lEdge.name, lOrigin, lOrigins, lQueue);
+    }
+  }
+
+  return lOrigins;
+}
+
+function isReachableFromOther(pSource, pReachableOrigins) {
+  const lOrigins = pReachableOrigins.get(pSource);
+  return lOrigins ? lOrigins.some((pOrigin) => pOrigin !== pSource) : false;
+}
+
+function isReachableFromSet(pTarget, pFromSet, pReverseMap) {
+  const lVisited = new Set();
+  const lQueue = [];
+
+  enqueuePredecessors(pTarget, pReverseMap, lVisited, lQueue);
+
+  let lHead = 0;
+  while (lHead < lQueue.length) {
+    const lCurrent = lQueue[lHead++];
+    if (pFromSet.has(lCurrent)) {
+      return true;
+    }
+    enqueuePredecessors(lCurrent, pReverseMap, lVisited, lQueue);
+  }
+
+  return false;
+}
+
+function findReachableParents(pStart, pForwardMap) {
+  const lVisited = new Set([pStart]);
+  const lParent = new Map();
+  const lQueue = [pStart];
+  let lHead = 0;
+
+  while (lHead < lQueue.length) {
+    const lCurrent = lQueue[lHead++];
+    for (const lEdge of pForwardMap.get(lCurrent) ?? []) {
+      if (!lVisited.has(lEdge.name)) {
+        lVisited.add(lEdge.name);
+        lParent.set(lEdge.name, { prev: lCurrent, edge: lEdge });
+        lQueue.push(lEdge.name);
+      }
+    }
+  }
+
+  return lParent;
+}
+
+function reconstructPath(pTarget, pParent) {
+  const lPath = [];
+  let lCursor = pTarget;
+
+  while (pParent.has(lCursor)) {
+    const lStep = pParent.get(lCursor);
+    lPath.push(lStep.edge);
+    lCursor = lStep.prev;
+  }
+  lPath.reverse();
+  return lPath;
+}
+
+function addReachesToModule(
+  pModule,
+  pCandidateToModules,
+  pForwardMap,
+  pReachableRule,
+  pCanReachTo,
+) {
+  if (pCanReachTo && !pCanReachTo.has(pModule.source)) {
+    return pModule;
+  }
+
+  const lParent = findReachableParents(pModule.source, pForwardMap);
+  if (lParent.size === 0) {
+    return pModule;
+  }
+
+  for (const lToModule of pCandidateToModules) {
     if (
       pModule.source !== lToModule.source &&
-      isModuleInRuleTo(pReachableRule, lToModule, pModule)
+      lParent.has(lToModule.source) &&
+      (pCanReachTo || isModuleInRuleTo(pReachableRule, lToModule, pModule))
     ) {
-      const lPath = pIndexedGraph.getPath(pModule.source, lToModule.source);
-
-      if (lPath.length > 0) {
-        pModule.reaches = mergeReachesProperties(
-          pModule,
-          lToModule,
-          pReachableRule,
-          lPath,
-        );
-      }
+      pModule.reaches = mergeReachesProperties(
+        pModule,
+        lToModule,
+        pReachableRule,
+        reconstructPath(lToModule.source, lParent),
+      );
     }
   }
   return pModule;
@@ -150,53 +283,117 @@ function addReachesToModule(pModule, pGraph, pIndexedGraph, pReachableRule) {
 
 function addReachableToModule(
   pModule,
-  pIndexedGraph,
   pReachableRule,
   pFilteredFromModules,
+  pHasGroups,
+  pReachableOrigins,
+  pReverseMap,
 ) {
-  let lFound = false;
+  if (!pHasGroups) {
+    if (!isModuleInRuleTo(pReachableRule, pModule)) {
+      return pModule;
+    }
+    const lFirstMatchedFrom = pFilteredFromModules.find(
+      (pFromModule) => pFromModule.source !== pModule.source,
+    );
+    if (!lFirstMatchedFrom) {
+      return pModule;
+    }
+    pModule.reachable = mergeReachableProperties(
+      pModule,
+      pReachableRule,
+      isReachableFromOther(pModule.source, pReachableOrigins),
+      lFirstMatchedFrom.source,
+    );
+    return pModule;
+  }
 
+  const lMatchingFromSources = [];
   for (const lFromModule of pFilteredFromModules) {
     if (
-      !lFound &&
       pModule.source !== lFromModule.source &&
       isModuleInRuleTo(pReachableRule, pModule, lFromModule)
     ) {
-      const lPath = pIndexedGraph.getPath(lFromModule.source, pModule.source);
-
-      lFound = lPath.length > 0;
-      pModule.reachable = mergeReachableProperties(
-        pModule,
-        pReachableRule,
-        lPath,
-        lFromModule.source,
-      );
+      lMatchingFromSources.push(lFromModule.source);
     }
   }
+  if (lMatchingFromSources.length === 0) {
+    return pModule;
+  }
+
+  const lIsReachable =
+    isReachableFromOther(pModule.source, pReachableOrigins) &&
+    isReachableFromSet(
+      pModule.source,
+      new Set(lMatchingFromSources),
+      pReverseMap,
+    );
+  pModule.reachable = mergeReachableProperties(
+    pModule,
+    pReachableRule,
+    lIsReachable,
+    lMatchingFromSources[0],
+  );
   return pModule;
 }
 
-function addReachabilityToGraph(pGraph, pIndexedGraph, pReachableRule) {
-  const lFromModules = pGraph.filter(isModuleInRuleFrom(pReachableRule));
+function addReachabilityToGraph(
+  pGraph,
+  pReachableRule,
+  pForwardMap,
+  pReverseMap,
+) {
+  const lIsInRuleFrom = isModuleInRuleFrom(pReachableRule);
+  const lFromModules = pGraph.filter(lIsInRuleFrom);
+  const lHasGroups = hasCapturingGroups(pReachableRule);
+  const lNeedsReaches =
+    pReachableRule.to.reachable === true ||
+    pReachableRule.name === "not-in-allowed";
+  const lNeedsReachable =
+    pReachableRule.to.reachable === false ||
+    pReachableRule.name === "not-in-allowed" ||
+    Boolean(pReachableRule.module);
+
+  let lCandidateToModules = pGraph;
+  let lCanReachTo = null;
+  if (!lHasGroups && lNeedsReaches) {
+    lCandidateToModules = pGraph.filter((pModule) =>
+      isModuleInRuleTo(pReachableRule, pModule),
+    );
+    lCanReachTo = computeCanReachSet(
+      lCandidateToModules.map((pModule) => pModule.source),
+      pReverseMap,
+    );
+  }
+
+  const lReachableOrigins = lNeedsReachable
+    ? computeReachableOrigins(
+        lFromModules.map((pModule) => pModule.source),
+        pForwardMap,
+      )
+    : null;
 
   return pGraph.map((pModule) => {
     // mutating pModule intentionally for performance; callers pass a cloned graph
     let lModule = pModule;
 
-    if (shouldAddReaches(pReachableRule, lModule)) {
+    if (lNeedsReaches && lIsInRuleFrom(lModule)) {
       lModule = addReachesToModule(
         lModule,
-        pGraph,
-        pIndexedGraph,
+        lCandidateToModules,
+        pForwardMap,
         pReachableRule,
+        lCanReachTo,
       );
     }
-    if (shouldAddReachable(pReachableRule, lModule, pGraph)) {
+    if (lNeedsReachable) {
       lModule = addReachableToModule(
         lModule,
-        pIndexedGraph,
         pReachableRule,
         lFromModules,
+        lHasGroups,
+        lReachableOrigins,
+        pReverseMap,
       );
     }
     return lModule;
@@ -207,11 +404,16 @@ export default function deriveReachables(pGraph, pRuleSet) {
   const lReachableRules = pRuleSet ? getReachableRules(pRuleSet) : [];
 
   if (lReachableRules.length > 0) {
-    const lIndexedGraph = new IndexedModuleGraph(pGraph);
+    const { forwardMap, reverseMap } = buildGraphMaps(pGraph);
 
     let lResultGraph = structuredClone(pGraph);
     for (const lRule of lReachableRules) {
-      lResultGraph = addReachabilityToGraph(lResultGraph, lIndexedGraph, lRule);
+      lResultGraph = addReachabilityToGraph(
+        lResultGraph,
+        lRule,
+        forwardMap,
+        reverseMap,
+      );
     }
     return lResultGraph;
   }
