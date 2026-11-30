@@ -353,7 +353,11 @@ describe("[E] main.cruise - incremental content cache parity", () => {
 
   it("reuses unchanged cached modules during incremental cruise rather than falling back to full extraction", async () => {
     writeSource("package.json", JSON.stringify({ name: "reuse-probe" }));
-    writeSource("src/clean.js", "export const clean = 1;\n");
+    writeSource("scripts/out-of-scope.js", "export const tool = 1;\n");
+    writeSource(
+      "src/clean.js",
+      "import 'unresolved-virtual-pkg';\nexport const clean = 1;\n",
+    );
     writeSource("src/edited.js", "export const edited = 1;\n");
 
     const lCacheFolder = join(lWorkspace, ".depcruise-cache");

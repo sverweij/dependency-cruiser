@@ -26,7 +26,7 @@ import {
 import { bus } from "#utl/bus.mjs";
 
 /**
- * @import { ICruiseResult, IResolveOptions, IRevisionData, ITranspileOptions } from "../../types/dependency-cruiser.mjs";
+ * @import { ICruiseResult, IResolveOptions, IRevisionChange, IRevisionData, ITranspileOptions } from "../../types/dependency-cruiser.mjs";
  * @import { IStrictCruiseOptions } from "../../types/strict-options.mjs";
  * @import { cacheStrategyType } from "../../types/cache-options.mjs";
  */
@@ -97,6 +97,29 @@ function collectStemExtensions(pCruiseOptions, pResolveOptions) {
     ...(pCruiseOptions.enhancedResolveOptions?.extensions ?? []),
     ...(pResolveOptions?.extensions ?? []),
   ];
+}
+
+/**
+ * Filters out pre-existing out-of-scope files already recorded as `added` in
+ * the previous cache's `revisionData.changes`, keeping only files truly added
+ * since the cached run.
+ *
+ * @param {IRevisionChange[]=} pCurrentChanges
+ * @param {IRevisionChange[]=} pCachedChanges
+ * @returns {IRevisionChange[]}
+ */
+function getNewlyAddedRevisionChanges(
+  pCurrentChanges = [],
+  pCachedChanges = [],
+) {
+  const lPriorAdded = new Set(
+    pCachedChanges
+      .filter((pChange) => pChange.type === "added")
+      .map((pChange) => pChange.name),
+  );
+  return pCurrentChanges.filter(
+    (pChange) => pChange.type === "added" && !lPriorAdded.has(pChange.name),
+  );
 }
 
 export default class Cache {
@@ -256,7 +279,10 @@ export default class Cache {
     return createIncrementalExtractionContext(
       lBaseDir,
       lCachedModulesBySource,
-      this.#revisionData?.changes,
+      getNewlyAddedRevisionChanges(
+        this.#revisionData?.changes,
+        pCachedCruiseResult.revisionData?.changes,
+      ),
       collectStemExtensions(pCruiseOptions, pResolveOptions),
     );
   }
