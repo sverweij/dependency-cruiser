@@ -73,6 +73,34 @@ describe("[U] graph-utl/module-graph-with-dependency-set - getDependents", () =>
       ["someoneelse", "someoneelse-again"],
     );
   });
+
+  it("deduplicates repeated dependencies from the same module to the same target", () => {
+    deepEqual(
+      getDependents({ source: "itsme" }, [
+        {
+          source: "someoneelse",
+          dependencies: [
+            { resolved: "itsme" },
+            { resolved: "itsme" },
+            { resolved: "itsnotme" },
+          ],
+        },
+      ]),
+      ["someoneelse"],
+    );
+  });
+
+  it("returns a fresh array so mutating the result does not affect subsequent calls", () => {
+    const lGraph = new ModuleGraphWithDependencySet([
+      {
+        source: "someoneelse",
+        dependencies: [{ resolved: "itsme" }],
+      },
+    ]);
+    const lFirstCall = lGraph.getDependents({ source: "itsme" });
+    lFirstCall.push("mutated");
+    deepEqual(lGraph.getDependents({ source: "itsme" }), ["someoneelse"]);
+  });
 });
 
 describe("[U] graph-utl/module-graph-with-dependency-set - moduleHasDependents", () => {
