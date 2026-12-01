@@ -1,18 +1,27 @@
 export default class ModuleGraphWithDependencySet {
-  /** @type {Array<{source: string, dependencies: Set<string>}>} */
-  #modulesWithDependencySet;
+  /** @type {Map<string, string[]>} */
+  #dependentsByTarget;
   /**
    * Creates a module graph optimized for querying dependents
    * @class
    * @param {import("../../types/dependency-cruiser.mjs").IModule[]} pModules
    */
   constructor(pModules) {
-    this.#modulesWithDependencySet = pModules.map((pModule) => ({
-      source: pModule.source,
-      dependencies: new Set(
-        pModule.dependencies.map((pDependency) => pDependency.resolved),
-      ),
-    }));
+    this.#dependentsByTarget = new Map();
+    for (const lModule of pModules) {
+      const lSeenTargets = new Set();
+      for (const lDependency of lModule.dependencies) {
+        if (!lSeenTargets.has(lDependency.resolved)) {
+          lSeenTargets.add(lDependency.resolved);
+          let lDependents = this.#dependentsByTarget.get(lDependency.resolved);
+          if (!lDependents) {
+            lDependents = [];
+            this.#dependentsByTarget.set(lDependency.resolved, lDependents);
+          }
+          lDependents.push(lModule.source);
+        }
+      }
+    }
   }
 
   /**
@@ -22,9 +31,7 @@ export default class ModuleGraphWithDependencySet {
    * @returns {boolean}
    */
   moduleHasDependents(pModule) {
-    return this.#modulesWithDependencySet.some(({ dependencies }) =>
-      dependencies.has(pModule.source),
-    );
+    return this.#dependentsByTarget.has(pModule.source);
   }
 
   /**
@@ -34,8 +41,6 @@ export default class ModuleGraphWithDependencySet {
    * @returns {Array<string>}
    */
   getDependents(pModule) {
-    return this.#modulesWithDependencySet
-      .filter(({ dependencies }) => dependencies.has(pModule.source))
-      .map(({ source }) => source);
+    return (this.#dependentsByTarget.get(pModule.source) ?? []).slice();
   }
 }
