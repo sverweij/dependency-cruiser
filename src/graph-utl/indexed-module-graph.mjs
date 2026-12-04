@@ -8,12 +8,17 @@ import findCycleComponents from "./find-cycle-components.mjs";
 * @typedef {(IDependency|IFolderDependency) & {name:string; dependencyTypes?: DependencyType[]}} IEdge
  * @typedef {IModule|IFolder} IModuleOrFolder
  * @typedef {IModuleOrFolder & {dependencies: IEdge[]}} IVertex
+ * @typedef {{name: string; edges: IEdge[]; targets: ICycleVertex[]; visitedAt: number}} ICycleVertex
  */
 
 export default class IndexedModuleGraph {
   #indexedGraph;
   /** @type {Map<string, number>|undefined} */
   #cycleComponents;
+  /** @type {Map<string, ICycleVertex>|undefined} */
+  #cycleVertices;
+  #clock = 0;
+  #searchStart = 0;
   /**
    * @param {IModuleOrFolder} pModule
    * @returns {IVertex}
@@ -203,62 +208,94 @@ export default class IndexedModuleGraph {
   }
 
   /**
+   * Computed once per graph, on first use.
+   *
+   * @returns {Map<string, ICycleVertex>} module name => the module with only
+   *          the dependencies that stay within its strongly connected
+   *          component. Only has entries for modules on a cycle.
+   */
+  #getCycleVertices() {
+    if (!this.#cycleVertices) {
+      const lCycleComponents = this.#getCycleComponents();
+      /** @type {Map<string, ICycleVertex>} */
+      const lCycleVertices = new Map();
+
+      for (const lName of lCycleComponents.keys()) {
+        lCycleVertices.set(lName, {
+          name: lName,
+          edges: [],
+          targets: [],
+          visitedAt: 0,
+        });
+      }
+      for (const [lName, lCycleVertex] of lCycleVertices) {
+        const lCycleComponent = lCycleComponents.get(lName);
+
+        for (const lDependency of this.#indexedGraph.get(lName).dependencies) {
+          // eslint-disable-next-line max-depth
+          if (lCycleComponents.get(lDependency.name) === lCycleComponent) {
+            lCycleVertex.edges.push(lDependency);
+            lCycleVertex.targets.push(lCycleVertices.get(lDependency.name));
+          }
+        }
+      }
+      this.#cycleVertices = lCycleVertices;
+    }
+    return this.#cycleVertices;
+  }
+
+  /**
    * Returns the first non-zero length path from pInitialSource to pInitialSource
    * Returns the empty array if there is no such path
    *
-   * @param {string} pInitialSource The 'source' attribute of the node to be tested (source uniquely identifying a node)
+   * A vertex counts as visited in the current search when its visitedAt is
+   * later than the search's start. The edges a vertex follows are the ones
+   * to vertices that weren't visited yet when the search entered it.
+   *
+   * @param {ICycleVertex} pInitialVertex the node to be tested
    * @param {IEdge} pCurrentDependency The 'to' node to be traversed as a dependency object of the previous 'from' traversed
-   * @param {Set<string>=} pVisited Technical parameter - best to leave out of direct calls
+   * @param {ICycleVertex} pCurrentVertex the vertex pCurrentDependency points to
    * @returns {Array<IMiniDependency>} see description above
    */
-  #getCycle(pInitialSource, pCurrentDependency, pVisited) {
-    const lVisited = pVisited || new Set();
-    const lCycleComponents = this.#getCycleComponents();
-    const lCycleComponent = lCycleComponents.get(pInitialSource);
-    /** @type {IVertex} */
-    const lCurrentVertex = this.#indexedGraph.get(pCurrentDependency.name);
-    // A vertex outside pInitialSource's strongly connected component can't
-    // lead back to it, and neither can anything it leads to. Skipping those
-    // keeps the search from exploring the rest of the graph, while it visits
-    // the remaining vertices in the same order - so it finds the same cycle.
-    const lEdges = lCurrentVertex.dependencies.filter(
-      (pDependency) =>
-        !lVisited.has(pDependency.name) &&
-        lCycleComponents.get(pDependency.name) === lCycleComponent,
-    );
-    const lInitialAsDependency = lEdges.find(
-      (pDependency) => pDependency.name === pInitialSource,
-    );
+  #getCycle(pInitialVertex, pCurrentDependency, pCurrentVertex) {
+    const lSearchStart = this.#searchStart;
+    const lEnteredAt = this.#clock;
+    const lTargets = pCurrentVertex.targets;
+    const lEdges = pCurrentVertex.edges;
 
-    if (lInitialAsDependency) {
-      return pInitialSource === pCurrentDependency.name
-        ? [this.#geldEdge(lInitialAsDependency)]
-        : [
-            this.#geldEdge(pCurrentDependency),
-            this.#geldEdge(lInitialAsDependency),
-          ];
+    for (let lIndex = 0; lIndex < lTargets.length; lIndex++) {
+      if (lTargets[lIndex] === pInitialVertex) {
+        return pInitialVertex === pCurrentVertex
+          ? [this.#geldEdge(lEdges[lIndex])]
+          : [
+              this.#geldEdge(pCurrentDependency),
+              this.#geldEdge(lEdges[lIndex]),
+            ];
+      }
     }
 
-    /** @type {Array<IMiniDependency>} */
-    const lResult = [];
-    for (const lDependency of lEdges) {
-      if (!lResult.some((pSome) => pSome.name === pCurrentDependency.name)) {
-        const lCycle = this.#getCycle(
-          pInitialSource,
-          lDependency,
-          lVisited.add(lDependency.name),
-        );
+    for (let lIndex = 0; lIndex < lTargets.length; lIndex++) {
+      const lTarget = lTargets[lIndex];
+
+      if (lTarget.visitedAt <= lSearchStart || lTarget.visitedAt > lEnteredAt) {
+        if (lTarget.visitedAt <= lSearchStart) {
+          this.#clock += 1;
+          lTarget.visitedAt = this.#clock;
+        }
+        const lCycle = this.#getCycle(pInitialVertex, lEdges[lIndex], lTarget);
 
         if (
           lCycle.length > 0 &&
           !lCycle.some((pSome) => pSome.name === pCurrentDependency.name)
         ) {
+          /** @type {Array<IMiniDependency>} */
+          const lResult = [];
           lResult.push(this.#geldEdge(pCurrentDependency), ...lCycle);
           return lResult;
         }
       }
     }
-    return lResult;
+    return [];
   }
 
   /**
@@ -292,6 +329,13 @@ export default class IndexedModuleGraph {
     if (!lCurrentDependency) {
       return [];
     }
-    return this.#getCycle(pInitialSource, lCurrentDependency);
+    const lCycleVertices = this.#getCycleVertices();
+
+    this.#searchStart = this.#clock;
+    return this.#getCycle(
+      lCycleVertices.get(pInitialSource),
+      lCurrentDependency,
+      lCycleVertices.get(pCurrentSource),
+    );
   }
 }
