@@ -504,4 +504,85 @@ describe("[E] main.cruise - incremental content cache parity", () => {
       "ui-cannot-reach-secret|src/ui/app.js|src/secret/vault.js",
     ]);
   });
+
+  it("re-extracts when a license rule changes from ignore to error and when a query-suffixed target is added", async () => {
+    writeSource(
+      "package.json",
+      JSON.stringify({
+        name: "rule-activation-fixture",
+        dependencies: { "gpl-pkg": "1.0.0" },
+      }),
+    );
+    writeSource(
+      "node_modules/gpl-pkg/package.json",
+      JSON.stringify({ name: "gpl-pkg", version: "1.0.0", license: "GPL-3.0" }),
+    );
+    writeSource("node_modules/gpl-pkg/index.js", "module.exports = 1;\n");
+    writeSource(
+      "src/app.js",
+      "import 'gpl-pkg';\nimport './later.js?raw';\nexport const app = 1;\n",
+    );
+
+    const lCacheFolder = join(lWorkspace, ".cache-activation");
+    const lIgnoredRuleSet = {
+      forbidden: [
+        {
+          name: "no-gpl",
+          severity: "ignore",
+          from: {},
+          to: { license: "GPL" },
+        },
+      ],
+    };
+    const lActiveRuleSet = {
+      forbidden: [
+        {
+          name: "no-gpl",
+          severity: "error",
+          from: {},
+          to: { license: "GPL" },
+        },
+      ],
+    };
+
+    // Seed with the license rule ignored (extraction skips license metadata)
+    // and ./later.js?raw unresolved.
+    const lSeeded = await runCruise({
+      cacheFolder: lCacheFolder,
+      ruleSet: lIgnoredRuleSet,
+    });
+    deepEqual(violationSignatures(lSeeded), []);
+
+    // Activating the license rule must re-extract license metadata and report violation
+    const lActivatedInc = await runCruise({
+      cacheFolder: lCacheFolder,
+      ruleSet: lActiveRuleSet,
+    });
+    const lActivatedCold = await runCruise({ ruleSet: lActiveRuleSet });
+    deepEqual(
+      stripRevisionAndChecksums(lActivatedInc),
+      stripRevisionAndChecksums(lActivatedCold),
+    );
+    equal(violationSignatures(lActivatedInc).length, 1);
+
+    // Adding src/later.js must mark src/app.js dirty despite ?raw query parameter
+    writeSource("src/later.js", "export const later = 1;\n");
+    const lQueryInc = await runCruise({
+      cacheFolder: lCacheFolder,
+      ruleSet: lActiveRuleSet,
+    });
+    const lQueryCold = await runCruise({ ruleSet: lActiveRuleSet });
+    deepEqual(
+      stripRevisionAndChecksums(lQueryInc),
+      stripRevisionAndChecksums(lQueryCold),
+    );
+    const lAppModule = lQueryInc.modules.find(
+      (pM) => pM.source === "src/app.js",
+    );
+    const lLaterDep = lAppModule.dependencies.find(
+      (pD) => pD.module === "./later.js?raw",
+    );
+    equal(lLaterDep.couldNotResolve, false);
+    equal(lLaterDep.resolved, "src/later.js");
+  });
 });

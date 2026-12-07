@@ -4,6 +4,7 @@ import {
   mkdtempSync,
   realpathSync,
   rmSync,
+  symlinkSync,
   unlinkSync,
   writeFileSync,
 } from "node:fs";
@@ -113,6 +114,109 @@ describe("[I] cache/incremental-extraction - computeResolutionDigest", () => {
       computeResolutionDigest(lTempDir, {}, {}, { nested: [/^src\//] }),
       null,
     );
+  });
+
+  it("returns null when transpileOptions contain non-serializable values", () => {
+    equal(
+      computeResolutionDigest(
+        lTempDir,
+        {},
+        { babelConfig: { plugins: [() => ({})] } },
+        {},
+      ),
+      null,
+    );
+    equal(
+      computeResolutionDigest(
+        lTempDir,
+        {},
+        { babelConfig: { ignore: [/node_modules/] } },
+        {},
+      ),
+      null,
+    );
+  });
+
+  it("includes symlinked config files in the digest and ignores broken or non-config symlinks", () => {
+    const lExternalManifest = join(lTempDir, "shared-package.json");
+    const lExternalReadme = join(lTempDir, "shared-readme.md");
+    const lProjectDir = join(lTempDir, "project");
+    mkdirSync(lProjectDir, { recursive: true });
+    writeFileSync(
+      lExternalManifest,
+      JSON.stringify({ name: "linked", dependencies: { depA: "1.0.0" } }),
+    );
+    writeFileSync(lExternalReadme, "# readme\n");
+    symlinkSync(lExternalManifest, join(lProjectDir, "package.json"), "file");
+    symlinkSync(lExternalReadme, join(lProjectDir, "README.md"), "file");
+    symlinkSync(
+      join(lTempDir, "does-not-exist.json"),
+      join(lProjectDir, "tsconfig.json"),
+      "file",
+    );
+
+    const lBaseline = computeResolutionDigest(lProjectDir);
+    ok(typeof lBaseline === "string");
+
+    // Editing non-config symlink target does NOT affect digest
+    writeFileSync(lExternalReadme, "# updated readme\n");
+    clearHashesCache();
+    equal(computeResolutionDigest(lProjectDir), lBaseline);
+
+    // Editing symlinked package.json target DOES change digest
+    writeFileSync(
+      lExternalManifest,
+      JSON.stringify({ name: "linked", dependencies: { depB: "2.0.0" } }),
+    );
+    clearHashesCache();
+    notEqual(computeResolutionDigest(lProjectDir), lBaseline);
+  });
+
+  it("derives license and deprecation digest flags from active (non-ignored) rules only", () => {
+    const lNoMetaRules = computeResolutionDigest(lTempDir, {
+      ruleSet: { forbidden: [{ name: "r1", from: {}, to: {} }] },
+    });
+    const lIgnoredLicenseRule = computeResolutionDigest(lTempDir, {
+      ruleSet: {
+        forbidden: [
+          {
+            name: "no-gpl",
+            severity: "ignore",
+            from: {},
+            to: { license: "GPL" },
+          },
+        ],
+      },
+    });
+    const lActiveLicenseRule = computeResolutionDigest(lTempDir, {
+      ruleSet: {
+        forbidden: [
+          {
+            name: "no-gpl",
+            severity: "error",
+            from: {},
+            to: { license: "GPL" },
+          },
+        ],
+      },
+    });
+    const lIgnoredAllowedDeprecation = computeResolutionDigest(lTempDir, {
+      ruleSet: {
+        allowedSeverity: "ignore",
+        allowed: [{ from: {}, to: { dependencyTypes: ["deprecated"] } }],
+      },
+    });
+    const lActiveAllowedDeprecation = computeResolutionDigest(lTempDir, {
+      ruleSet: {
+        allowedSeverity: "error",
+        allowed: [{ from: {}, to: { dependencyTypes: ["deprecated"] } }],
+      },
+    });
+
+    equal(lIgnoredLicenseRule, lNoMetaRules);
+    notEqual(lActiveLicenseRule, lIgnoredLicenseRule);
+    equal(lIgnoredAllowedDeprecation, lNoMetaRules);
+    notEqual(lActiveAllowedDeprecation, lIgnoredAllowedDeprecation);
   });
 
   it("fingerprints all resolution-affecting pResolveOptions fields while ignoring runtime keys", () => {
@@ -584,12 +688,15 @@ describe("[I] cache/incremental-extraction - computeDirtySources & context", () 
     writeFiles(lTempDir, {
       "src/alias-importer.js": "import '#utl/new-helper.mjs';\n",
       "src/trailing-slash.js": "import './later/';\n",
+      "src/query-param.js": "import './later.js?raw';\n",
+      "src/query-dir-slash.js": "import './later/?raw';\n",
       "src/root-slash.js": "import './';\n",
       "src/vue-shadow.js": "import './widget';\n",
       "src/widget/index.js": "export default 1;\n",
       "src/widget.vue": "<script>export default 2;</script>\n",
       "src/astro-importer.js": "import './page';\n",
       "src/page.astro": "---\n---\n",
+      "src/later.js": "export const laterFile = 1;\n",
       "src/later/index.js": "export const later = 1;\n",
       "src/index.js": "export const root = 1;\n",
       "src/utl/new-helper.mjs": "export const helper = 1;\n",
@@ -620,6 +727,36 @@ describe("[I] cache/incremental-extraction - computeDirtySources & context", () 
             {
               module: "./later/",
               resolved: "./later/",
+              coreModule: false,
+              couldNotResolve: true,
+            },
+          ],
+        },
+      ],
+      [
+        "src/query-param.js",
+        {
+          source: "src/query-param.js",
+          checksum: getFileHashSync(join(lTempDir, "src/query-param.js")),
+          dependencies: [
+            {
+              module: "./later.js?raw",
+              resolved: "./later.js?raw",
+              coreModule: false,
+              couldNotResolve: true,
+            },
+          ],
+        },
+      ],
+      [
+        "src/query-dir-slash.js",
+        {
+          source: "src/query-dir-slash.js",
+          checksum: getFileHashSync(join(lTempDir, "src/query-dir-slash.js")),
+          dependencies: [
+            {
+              module: "./later/?raw",
+              resolved: "./later/?raw",
               coreModule: false,
               couldNotResolve: true,
             },
@@ -685,12 +822,15 @@ describe("[I] cache/incremental-extraction - computeDirtySources & context", () 
       [
         "src/alias-importer.js",
         "src/trailing-slash.js",
+        "src/query-param.js",
+        "src/query-dir-slash.js",
         "src/root-slash.js",
         "src/vue-shadow.js",
         "src/widget/index.js",
         "src/widget.vue",
         "src/astro-importer.js",
         "src/page.astro",
+        "src/later.js",
         "src/later/index.js",
         "src/index.js",
         "src/utl/new-helper.mjs",
@@ -703,6 +843,8 @@ describe("[I] cache/incremental-extraction - computeDirtySources & context", () 
 
     ok(lDirty.has("src/alias-importer.js"));
     ok(lDirty.has("src/trailing-slash.js"));
+    ok(lDirty.has("src/query-param.js"));
+    ok(lDirty.has("src/query-dir-slash.js"));
     ok(lDirty.has("src/root-slash.js"));
     ok(lDirty.has("src/vue-shadow.js"));
     ok(lDirty.has("src/astro-importer.js"));
