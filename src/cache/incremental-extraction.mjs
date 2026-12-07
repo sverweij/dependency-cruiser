@@ -1,6 +1,6 @@
 // @ts-check
 import { createHash } from "node:crypto";
-import { existsSync, readdirSync } from "node:fs";
+import { existsSync, readdirSync, statSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { dirname as posixDirname, join as posixJoin } from "node:path/posix";
 import { getFileHashSync } from "./helpers.mjs";
@@ -12,6 +12,7 @@ import {
 
 /**
  * @import { IDependency, IModule, IResolveOptions, IRevisionChange, ITranspileOptions } from "../../types/dependency-cruiser.mjs";
+ * @import { IFlattenedRuleSet } from "../../types/rule-set.mjs";
  * @import { IStrictCruiseOptions } from "../../types/strict-options.mjs";
  */
 
@@ -162,6 +163,44 @@ function pickOptionFields(pOptions, pKeys) {
 }
 
 /**
+ * @param {string} pFilePath
+ * @returns {boolean}
+ */
+function isExistingFileSync(pFilePath) {
+  try {
+    return statSync(pFilePath).isFile();
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Mirrors rule-set normalization's filtering of ignored rules so metadata
+ * extraction flags match what normalizeResolveOptions sees after
+ * normalizeRuleSet runs.
+ *
+ * @param {IFlattenedRuleSet | undefined} pRuleSet
+ * @returns {IFlattenedRuleSet}
+ */
+function getActiveRuleSet(pRuleSet) {
+  if (!pRuleSet) {
+    return {};
+  }
+  return {
+    ...(pRuleSet.forbidden
+      ? {
+          forbidden: pRuleSet.forbidden.filter(
+            (pRule) => pRule.severity !== "ignore",
+          ),
+        }
+      : {}),
+    ...(pRuleSet.allowed && pRuleSet.allowedSeverity !== "ignore"
+      ? { allowed: pRuleSet.allowed }
+      : {}),
+  };
+}
+
+/**
  * @param {string} pBaseDirectory
  * @param {string | null} pIgnoredCacheDir
  * @param {string} pRelDir
@@ -197,6 +236,12 @@ function collectResolutionFiles(
         );
       }
     } else if (lEntry.isFile() && RESOLUTION_CONFIG_FILE.test(lEntry.name)) {
+      pAcc.push(lEntryRelPath);
+    } else if (
+      lEntry.isSymbolicLink() &&
+      RESOLUTION_CONFIG_FILE.test(lEntry.name) &&
+      isExistingFileSync(join(lFullDir, lEntry.name))
+    ) {
       pAcc.push(lEntryRelPath);
     }
   }
@@ -235,6 +280,16 @@ export function computeResolutionDigest(
     return null;
   }
 
+  const lSafeTranspileOptions = pTranspileOptions
+    ? {
+        tsConfigOptions: pTranspileOptions.tsConfig?.options ?? null,
+        babelConfig: pTranspileOptions.babelConfig ?? null,
+      }
+    : null;
+  if (!isPlainSerializable(lSafeTranspileOptions)) {
+    return null;
+  }
+
   const lIgnoredCacheDir = pCruiseOptions?.cache?.folder
     ? resolve(pBaseDirectory, pCruiseOptions.cache.folder)
     : null;
@@ -261,18 +316,12 @@ export function computeResolutionDigest(
     lHash.update("\n");
   }
 
-  const lSafeTranspileOptions = pTranspileOptions
-    ? {
-        tsConfigOptions: pTranspileOptions.tsConfig?.options ?? null,
-        babelConfig: pTranspileOptions.babelConfig ?? null,
-      }
-    : null;
-  const lRuleSet = pCruiseOptions?.ruleSet ?? {};
+  const lActiveRuleSet = getActiveRuleSet(pCruiseOptions?.ruleSet);
   const lSafeCruiseOptions = pCruiseOptions
     ? {
         ...pickOptionFields(pCruiseOptions, CRUISE_OPTION_KEYS),
-        resolveLicenses: ruleSetHasLicenseRule(lRuleSet),
-        resolveDeprecations: ruleSetHasDeprecationRule(lRuleSet),
+        resolveLicenses: ruleSetHasLicenseRule(lActiveRuleSet),
+        resolveDeprecations: ruleSetHasDeprecationRule(lActiveRuleSet),
       }
     : null;
 
@@ -362,6 +411,15 @@ function stripTrailingSlashes(pModule) {
 }
 
 /**
+ * @param {string} pModule
+ * @returns {string}
+ */
+function stripQueryString(pModule) {
+  const lQueryIndex = pModule.indexOf("?");
+  return lQueryIndex === -1 ? pModule : pModule.slice(0, lQueryIndex);
+}
+
+/**
  * @param {string} pSource
  * @param {IDependency} pDependency
  * @param {Set<string>} pAddedStems
@@ -373,7 +431,9 @@ function hasMatchingAddedStem(pSource, pDependency, pAddedStems, pExtensions) {
     return false;
   }
   if (pDependency.module.startsWith(".")) {
-    const lTrimmedModule = stripTrailingSlashes(pDependency.module);
+    const lTrimmedModule = stripTrailingSlashes(
+      stripQueryString(pDependency.module),
+    );
     const lCandidate = posixJoin(posixDirname(pSource), lTrimmedModule);
     return stemKeysForPath(lCandidate, pExtensions).some((pKey) =>
       pAddedStems.has(pKey),
