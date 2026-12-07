@@ -49,6 +49,25 @@ function isAnArrayKey(pKey) {
   return pKey.startsWith("bundle") || pKey === "workspaces";
 }
 
+function getWorkspacesAsArray(pWorkspaces) {
+  if (Array.isArray(pWorkspaces)) {
+    return pWorkspaces;
+  }
+  if (Array.isArray(pWorkspaces?.packages)) {
+    return pWorkspaces.packages;
+  }
+  return [];
+}
+
+function getArrayValue(pManifest, pKey) {
+  const lValue = pManifest?.[pKey];
+
+  if (pKey === "workspaces") {
+    return getWorkspacesAsArray(lValue);
+  }
+  return Array.isArray(lValue) ? lValue : [];
+}
+
 /**
  * returns an object with
  * - the *dependencies keys from both passed packages
@@ -74,8 +93,8 @@ export default function mergeManifests(pClosestManifest, pFurtherManifest) {
       key: pKey,
       value: isAnArrayKey(pKey)
         ? mergeDependencyArray(
-            pClosestManifest?.[pKey] ?? [],
-            pFurtherManifest?.[pKey] ?? [],
+            getArrayValue(pClosestManifest, pKey),
+            getArrayValue(pFurtherManifest, pKey),
           )
         : mergeDependencyKey(
             pClosestManifest?.[pKey] ?? {},
