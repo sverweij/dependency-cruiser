@@ -720,7 +720,7 @@ export default {
       // strategy (uses git for detecting changes). From a package.json script
       // the difference is even bigger, as there the 'metadata' strategy takes
       // 10x longer as compared to a direct nodejs call.
-      strategy: "content",
+      strategy: "metadata",
       compress: true,
     },
   },

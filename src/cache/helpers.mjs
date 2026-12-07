@@ -93,15 +93,11 @@ export function hasInterestingExtension(pExtensions) {
  * @returns {(pChange: IChange) => boolean}
  */
 export function changeHasInterestingExtension(pExtensions) {
-  return (pChange) => {
-    const lNameHasInterestingExtension = hasInterestingExtension(pExtensions)(
-      pChange.name,
-    );
-    const lOldNameHasInterestingExtension = Boolean(
+  return (pChange) =>
+    hasInterestingExtension(pExtensions)(pChange.name) ||
+    Boolean(
       pChange.oldName && hasInterestingExtension(pExtensions)(pChange.oldName),
     );
-    return lNameHasInterestingExtension || lOldNameHasInterestingExtension;
-  };
 }
 
 // skipping: "pairing broken", "unmodified", "type changed", "ignored"

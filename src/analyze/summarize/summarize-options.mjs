@@ -43,27 +43,17 @@ function makeOptionsPresentable(pOptions) {
   return SHAREABLE_OPTIONS.filter(
     (pShareableOptionKey) =>
       Object.hasOwn(pOptions, pShareableOptionKey) &&
-      pOptions?.[pShareableOptionKey] !== 0,
-  )
-    .filter(
-      (pShareableOptionKey) =>
-        pShareableOptionKey !== "doNotFollow" ||
-        Object.keys(pOptions.doNotFollow).length > 0,
-    )
-    .filter(
-      (pShareableOptionKey) =>
-        pShareableOptionKey !== "exclude" ||
-        Object.keys(pOptions.exclude).length > 0,
-    )
-    .filter(
-      (pShareableOptionKey) =>
-        pShareableOptionKey !== "knownViolations" ||
-        pOptions.knownViolations.length > 0,
-    )
-    .reduce((pAll, pShareableOptionKey) => {
-      pAll[pShareableOptionKey] = pOptions[pShareableOptionKey];
-      return pAll;
-    }, {});
+      pOptions?.[pShareableOptionKey] !== 0 &&
+      (pShareableOptionKey !== "doNotFollow" ||
+        Object.keys(pOptions.doNotFollow).length > 0) &&
+      (pShareableOptionKey !== "exclude" ||
+        Object.keys(pOptions.exclude).length > 0) &&
+      (pShareableOptionKey !== "knownViolations" ||
+        pOptions.knownViolations.length > 0),
+  ).reduce((pAll, pShareableOptionKey) => {
+    pAll[pShareableOptionKey] = pOptions[pShareableOptionKey];
+    return pAll;
+  }, {});
 }
 
 function makeIncludeOnlyBackwardsCompatible(pOptions) {
