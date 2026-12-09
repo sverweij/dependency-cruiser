@@ -1,6 +1,6 @@
 /* generated - don't edit */
 module.exports = {
-  version: "18.9.0",
+  version: "18.9.1",
   engines: {
     node: "^22||^24||>=26",
   },
