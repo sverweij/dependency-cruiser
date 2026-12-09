@@ -42,6 +42,31 @@ describe("[I] report/utl/index - getURLForModule", () => {
     deepEqual(getURLForModule(lModule), lExpectedURL);
   });
 
+  it("returns the correct URL for an external module with a one character name", () => {
+    const lModule = {
+      source: "node_modules/q/index.js",
+      dependencyTypes: ["npm"],
+    };
+    equal(getURLForModule(lModule), "https://www.npmjs.com/package/q");
+  });
+
+  it("uses the innermost node_modules for nested and pnpm style paths", () => {
+    for (const [lSource, lPackageName] of [
+      ["node_modules/foo/node_modules/bar/index.js", "bar"],
+      ["node_modules/foo/node_modules/@org/beep/index.js", "@org/beep"],
+      ["node_modules/.pnpm/foo@1.0.0/node_modules/foo/lib/index.js", "foo"],
+      [
+        "node_modules/.pnpm/@org+beep@1.0.0/node_modules/@org/beep/index.js",
+        "@org/beep",
+      ],
+    ]) {
+      equal(
+        getURLForModule({ source: lSource, dependencyTypes: ["npm"] }),
+        `https://www.npmjs.com/package/${lPackageName}`,
+      );
+    }
+  });
+
   it("leaves replacement patterns in external package names alone", () => {
     for (const lReplacementPattern of [
       "$$",
