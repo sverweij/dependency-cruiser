@@ -1,6 +1,6 @@
 // @ts-check
 import { createHash } from "node:crypto";
-import { existsSync, readdirSync, statSync } from "node:fs";
+import { readdirSync, statSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { dirname as posixDirname, join as posixJoin } from "node:path/posix";
 import { getFileHashSync } from "./helpers.mjs";
@@ -421,25 +421,95 @@ function stripQueryString(pModule) {
 
 /**
  * @param {string} pSource
- * @param {IDependency} pDependency
- * @param {Set<string>} pAddedStems
+ * @param {string} pModule
+ * @returns {string}
+ */
+function resolveRelativeCandidate(pSource, pModule) {
+  const lTrimmedModule = stripTrailingSlashes(stripQueryString(pModule));
+  return posixJoin(posixDirname(pSource), lTrimmedModule);
+}
+
+/**
+ * Checks whether an unresolved relative import specifier now matches an
+ * existing file on disk (directly or via resolvable extensions / directory
+ * index files), covering non-scannable assets such as `.json` that do not
+ * appear in `pInitialSources` or `pRevisionChanges`.
+ *
+ * @param {string} pCandidate
+ * @param {(pRelPath: string) => boolean} pFileExists
  * @param {string[]} pExtensions
  * @returns {boolean}
  */
-function hasMatchingAddedStem(pSource, pDependency, pAddedStems, pExtensions) {
-  if (pAddedStems.size === 0 || !pDependency.module) {
+function hasExistingRelativeTarget(pCandidate, pFileExists, pExtensions) {
+  if (pFileExists(pCandidate)) {
+    return true;
+  }
+  const lIndexPrefix = pCandidate === "." ? "index" : `${pCandidate}/index`;
+  return pExtensions.some(
+    (pExtension) =>
+      pFileExists(`${pCandidate}${pExtension}`) ||
+      pFileExists(`${lIndexPrefix}${pExtension}`),
+  );
+}
+
+/**
+ * @param {string} pSource
+ * @param {IDependency} pDependency
+ * @param {Set<string>} pAddedStems
+ * @param {(pRelPath: string) => boolean} pFileExists
+ * @param {string[]} pExtensions
+ * @returns {boolean}
+ */
+function canUnresolvedDependencyNowResolve(
+  pSource,
+  pDependency,
+  pAddedStems,
+  pFileExists,
+  pExtensions,
+) {
+  if (!pDependency.module) {
     return false;
   }
   if (pDependency.module.startsWith(".")) {
-    const lTrimmedModule = stripTrailingSlashes(
-      stripQueryString(pDependency.module),
-    );
-    const lCandidate = posixJoin(posixDirname(pSource), lTrimmedModule);
+    const lCandidate = resolveRelativeCandidate(pSource, pDependency.module);
+    if (
+      pAddedStems.size > 0 &&
+      stemKeysForPath(lCandidate, pExtensions).some((pKey) =>
+        pAddedStems.has(pKey),
+      )
+    ) {
+      return true;
+    }
+    return hasExistingRelativeTarget(lCandidate, pFileExists, pExtensions);
+  }
+  return pAddedStems.size > 0;
+}
+
+/**
+ * @param {string} pSource
+ * @param {IDependency} pDependency
+ * @param {Set<string>} pAffectedStems
+ * @param {string[]} pExtensions
+ * @returns {boolean}
+ */
+function hasAffectedStem(pSource, pDependency, pAffectedStems, pExtensions) {
+  if (pAffectedStems.size === 0) {
+    return false;
+  }
+  if (
+    stemKeysForPath(pDependency.resolved, pExtensions).some((pKey) =>
+      pAffectedStems.has(pKey),
+    )
+  ) {
+    return true;
+  }
+  if (pDependency.module?.startsWith(".")) {
+    const lCandidate = resolveRelativeCandidate(pSource, pDependency.module);
     return stemKeysForPath(lCandidate, pExtensions).some((pKey) =>
-      pAddedStems.has(pKey),
+      pAffectedStems.has(pKey),
     );
   }
-  return true;
+  return false;
 }
 
 /**
@@ -465,7 +535,13 @@ function isDirtyModule(
   for (const lDependency of pModule.dependencies) {
     if (lDependency.couldNotResolve) {
       if (
-        hasMatchingAddedStem(pSource, lDependency, pAddedStems, pExtensions)
+        canUnresolvedDependencyNowResolve(
+          pSource,
+          lDependency,
+          pAddedStems,
+          pFileExists,
+          pExtensions,
+        )
       ) {
         return true;
       }
@@ -473,10 +549,7 @@ function isDirtyModule(
       if (
         pDeletedFiles.has(lDependency.resolved) ||
         !pFileExists(lDependency.resolved) ||
-        (pAffectedStems.size > 0 &&
-          stemKeysForPath(lDependency.resolved, pExtensions).some((pKey) =>
-            pAffectedStems.has(pKey),
-          ))
+        hasAffectedStem(pSource, lDependency, pAffectedStems, pExtensions)
       ) {
         return true;
       }
@@ -510,7 +583,7 @@ export function computeDirtySources(
   const lExistsCache = new Map();
   const lFileExists = (pRelPath) => {
     if (!lExistsCache.has(pRelPath)) {
-      lExistsCache.set(pRelPath, existsSync(join(pBaseDir, pRelPath)));
+      lExistsCache.set(pRelPath, isExistingFileSync(join(pBaseDir, pRelPath)));
     }
     return Boolean(lExistsCache.get(pRelPath));
   };

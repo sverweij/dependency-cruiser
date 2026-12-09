@@ -1,4 +1,7 @@
 import { deepEqual } from "node:assert/strict";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import findContentChanges from "#cache/find-content-changes.mjs";
 
 describe("[U] cache/find-content-changes - cached vs new", () => {
@@ -279,5 +282,68 @@ describe("[U] cache/find-content-changes - new vs cached", () => {
         },
       ],
     );
+  });
+
+  it("excludes files inside cacheFolder while preserving sibling and outside-baseDir behavior", () => {
+    const lTempDir = mkdtempSync(join(tmpdir(), "depcruise-fcc-cache-"));
+    try {
+      mkdirSync(join(lTempDir, ".cache"), { recursive: true });
+      mkdirSync(join(lTempDir, ".cache-sibling"), { recursive: true });
+      writeFileSync(join(lTempDir, ".cache/cache.json"), "{}");
+      writeFileSync(join(lTempDir, ".cache-sibling/data.json"), "{}");
+      writeFileSync(join(lTempDir, "app.json"), "{}");
+
+      // Excludes .cache/cache.json when walking from "."
+      deepEqual(
+        findContentChanges(
+          ".",
+          { modules: [] },
+          {
+            baseDir: lTempDir,
+            exclude: {},
+            includeOnly: {},
+            extensions: new Set([".json"]),
+            cacheFolder: ".cache",
+          },
+        ).map((pChange) => pChange.name),
+        [".cache-sibling/data.json", "app.json"],
+      );
+
+      // Excludes files when walking directly inside cacheFolder
+      deepEqual(
+        findContentChanges(
+          ".cache",
+          { modules: [] },
+          {
+            baseDir: lTempDir,
+            exclude: {},
+            includeOnly: {},
+            extensions: new Set([".json"]),
+            cacheFolder: join(lTempDir, ".cache"),
+          },
+        ),
+        [],
+      );
+
+      // Does not exclude everything when cacheFolder equals baseDir, "..", or is outside baseDir
+      for (const lIgnoredCacheFolder of [".", "..", "../outside-cache"]) {
+        deepEqual(
+          findContentChanges(
+            ".",
+            { modules: [] },
+            {
+              baseDir: lTempDir,
+              exclude: {},
+              includeOnly: {},
+              extensions: new Set([".json"]),
+              cacheFolder: lIgnoredCacheFolder,
+            },
+          ).map((pChange) => pChange.name),
+          [".cache/cache.json", ".cache-sibling/data.json", "app.json"],
+        );
+      }
+    } finally {
+      rmSync(lTempDir, { recursive: true, force: true });
+    }
   });
 });

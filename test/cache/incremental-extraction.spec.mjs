@@ -876,6 +876,189 @@ describe("[I] cache/incremental-extraction - computeDirtySources & context", () 
     equal(lDirty.size, 0);
   });
 
+  it("marks unresolved relative imports dirty when non-scannable targets appear on disk", () => {
+    writeFiles(lTempDir, {
+      "src/explicit-json.js": "import './data.json';\n",
+      "src/extless-json.js": "import './implicit';\n",
+      "src/dir-json.js": "import './sub/';\n",
+      "root-dir-json.js": "import './';\n",
+      "src/empty-dir-importer.js": "import './empty-dir';\n",
+      "src/data.json": '{"ok":true}\n',
+      "src/implicit.json": '{"ok":true}\n',
+      "src/sub/index.json": '{"ok":true}\n',
+      "index.json": '{"ok":true}\n',
+    });
+    mkdirSync(join(lTempDir, "src/empty-dir"), { recursive: true });
+
+    const lCached = new Map([
+      [
+        "src/explicit-json.js",
+        {
+          source: "src/explicit-json.js",
+          checksum: getFileHashSync(join(lTempDir, "src/explicit-json.js")),
+          dependencies: [
+            {
+              module: "./data.json",
+              resolved: "./data.json",
+              coreModule: false,
+              couldNotResolve: true,
+            },
+          ],
+        },
+      ],
+      [
+        "src/extless-json.js",
+        {
+          source: "src/extless-json.js",
+          checksum: getFileHashSync(join(lTempDir, "src/extless-json.js")),
+          dependencies: [
+            {
+              module: "./implicit",
+              resolved: "./implicit",
+              coreModule: false,
+              couldNotResolve: true,
+            },
+          ],
+        },
+      ],
+      [
+        "src/dir-json.js",
+        {
+          source: "src/dir-json.js",
+          checksum: getFileHashSync(join(lTempDir, "src/dir-json.js")),
+          dependencies: [
+            {
+              module: "./sub/",
+              resolved: "./sub/",
+              coreModule: false,
+              couldNotResolve: true,
+            },
+          ],
+        },
+      ],
+      [
+        "root-dir-json.js",
+        {
+          source: "root-dir-json.js",
+          checksum: getFileHashSync(join(lTempDir, "root-dir-json.js")),
+          dependencies: [
+            {
+              module: "./",
+              resolved: "./",
+              coreModule: false,
+              couldNotResolve: true,
+            },
+          ],
+        },
+      ],
+      [
+        "src/empty-dir-importer.js",
+        {
+          source: "src/empty-dir-importer.js",
+          checksum: getFileHashSync(
+            join(lTempDir, "src/empty-dir-importer.js"),
+          ),
+          dependencies: [
+            {
+              module: "./empty-dir",
+              resolved: "./empty-dir",
+              coreModule: false,
+              couldNotResolve: true,
+            },
+          ],
+        },
+      ],
+    ]);
+
+    // None of the newly created .json files are in pInitialSources or pRevisionChanges
+    const lDirty = computeDirtySources(
+      [
+        "src/explicit-json.js",
+        "src/extless-json.js",
+        "src/dir-json.js",
+        "root-dir-json.js",
+        "src/empty-dir-importer.js",
+      ],
+      lCached,
+      lTempDir,
+      [],
+    );
+
+    ok(lDirty.has("src/explicit-json.js"));
+    ok(lDirty.has("src/extless-json.js"));
+    ok(lDirty.has("src/dir-json.js"));
+    ok(lDirty.has("root-dir-json.js"));
+    equal(lDirty.has("src/empty-dir-importer.js"), false);
+  });
+
+  it("marks importer dirty when an added file shadows a directory with a non-index entry point", () => {
+    writeFiles(lTempDir, {
+      "src/app.ts": "import './custom-dir';\n",
+      "src/bare-importer.ts": "import 'some-pkg';\n",
+      "node_modules/some-pkg/index.js": "export const pkg = 1;\n",
+      "src/custom-dir/package.json": JSON.stringify({ main: "./entry.ts" }),
+      "src/custom-dir/entry.ts": "export const entry = 1;\n",
+      "src/custom-dir.ts": "export const shadowed = 2;\n",
+    });
+
+    const lCached = new Map([
+      [
+        "src/app.ts",
+        {
+          source: "src/app.ts",
+          checksum: getFileHashSync(join(lTempDir, "src/app.ts")),
+          dependencies: [
+            {
+              module: "./custom-dir",
+              resolved: "src/custom-dir/entry.ts",
+              coreModule: false,
+              couldNotResolve: false,
+            },
+          ],
+        },
+      ],
+      [
+        "src/bare-importer.ts",
+        {
+          source: "src/bare-importer.ts",
+          checksum: getFileHashSync(join(lTempDir, "src/bare-importer.ts")),
+          dependencies: [
+            {
+              module: "some-pkg",
+              resolved: "node_modules/some-pkg/index.js",
+              coreModule: false,
+              couldNotResolve: false,
+            },
+          ],
+        },
+      ],
+      [
+        "src/custom-dir/entry.ts",
+        {
+          source: "src/custom-dir/entry.ts",
+          checksum: getFileHashSync(join(lTempDir, "src/custom-dir/entry.ts")),
+          dependencies: [],
+        },
+      ],
+    ]);
+
+    const lDirty = computeDirtySources(
+      [
+        "src/app.ts",
+        "src/bare-importer.ts",
+        "src/custom-dir/entry.ts",
+        "src/custom-dir.ts",
+      ],
+      lCached,
+      lTempDir,
+      [],
+    );
+
+    ok(lDirty.has("src/custom-dir.ts"));
+    ok(lDirty.has("src/app.ts"));
+    equal(lDirty.has("src/bare-importer.ts"), false);
+  });
+
   it("extract() serves clean modules via getReusableModule without re-parsing and re-extracts dirty modules", async () => {
     const lRealTempDir = realpathSync(lTempDir);
     writeFiles(lRealTempDir, {

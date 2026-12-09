@@ -585,4 +585,153 @@ describe("[E] main.cruise - incremental content cache parity", () => {
     equal(lLaterDep.couldNotResolve, false);
     equal(lLaterDep.resolved, "src/later.js");
   });
+
+  it("re-extracts unresolved relative imports to non-scannable files (e.g. .json) created alongside another edit", async () => {
+    writeSource(
+      "package.json",
+      JSON.stringify({ name: "non-scannable-asset-fixture" }),
+    );
+    writeSource(
+      "src/json-user.js",
+      "import data from './data.json';\nexport const value = data;\n",
+    );
+    writeSource("src/unrelated.js", "export const version = 1;\n");
+
+    const lCacheFolder = join(lWorkspace, ".cache-json-asset");
+
+    // Seed cache while ./data.json does not exist yet (no extraExtensionsToScan)
+    const lSeeded = await runCruise({ cacheFolder: lCacheFolder });
+    const lSeededDep = lSeeded.modules
+      .find((pM) => pM.source === "src/json-user.js")
+      .dependencies.find((pD) => pD.module === "./data.json");
+    equal(lSeededDep.couldNotResolve, true);
+
+    // Create non-scannable ./data.json and edit an unrelated scannable file
+    // so canServeFromCache() misses and enters incremental extraction.
+    writeSource("src/data.json", '{"ready":true}\n');
+    writeSource("src/unrelated.js", "export const version = 2;\n");
+
+    const lInc = await runCruise({ cacheFolder: lCacheFolder });
+    const lCold = await runCruise();
+    deepEqual(
+      stripRevisionAndChecksums(lInc),
+      stripRevisionAndChecksums(lCold),
+    );
+    const lResolvedDep = lInc.modules
+      .find((pM) => pM.source === "src/json-user.js")
+      .dependencies.find((pD) => pD.module === "./data.json");
+    equal(lResolvedDep.couldNotResolve, false);
+    equal(lResolvedDep.resolved, "src/data.json");
+  });
+
+  it("invalidates cache and re-extracts when a .json file is added alone without self-invalidating on cache.json", async () => {
+    writeSource(
+      "package.json",
+      JSON.stringify({ name: "standalone-json-fixture" }),
+    );
+    writeSource(
+      "src/json-user.js",
+      "import data from './data.json';\nexport const value = data;\n",
+    );
+    writeSource(
+      "src/shadow-user.js",
+      "import thing from './thing';\nexport const thingVal = thing;\n",
+    );
+    writeSource("src/thing/index.js", "export default 'from-dir';\n");
+
+    const lCacheFolder = join(lWorkspace, ".unignored-depcruise-cache");
+    const lResolveOptions = { extensions: [".js", ".json"] };
+
+    // Seed cache in an un-gitignored folder (contains cache.json after write)
+    await runCruise({
+      cacheFolder: lCacheFolder,
+      resolveOptions: lResolveOptions,
+    });
+
+    // Second unchanged run must hit cache (cache.json inside cache.folder must not self-invalidate)
+    const lCacheFile = join(lCacheFolder, "cache.json");
+    const lOriginalCacheRaw = readFileSync(lCacheFile, "utf8");
+    const lSeededCacheJson = JSON.parse(lOriginalCacheRaw);
+    const lCachedClean = lSeededCacheJson.modules.find(
+      (pMod) => pMod.source === "src/thing/index.js",
+    );
+    lCachedClean.experimentalStats = {
+      size: 123456,
+      topLevelStatementCount: 77,
+    };
+    writeFileSync(lCacheFile, JSON.stringify(lSeededCacheJson));
+
+    const lWarmHit = await runCruise({
+      cacheFolder: lCacheFolder,
+      resolveOptions: lResolveOptions,
+    });
+    deepEqual(
+      lWarmHit.modules.find((pM) => pM.source === "src/thing/index.js")
+        .experimentalStats,
+      { size: 123456, topLevelStatementCount: 77 },
+    );
+    writeFileSync(lCacheFile, lOriginalCacheRaw);
+
+    // Add src/data.json and src/thing.json with NO edits to any scannable file
+    writeSource("src/data.json", '{"ready":true}\n');
+    writeSource("src/thing.json", '{"shadowed":true}\n');
+
+    const lInc = await runCruise({
+      cacheFolder: lCacheFolder,
+      resolveOptions: lResolveOptions,
+    });
+    const lCold = await runCruise({ resolveOptions: lResolveOptions });
+    deepEqual(
+      stripRevisionAndChecksums(lInc),
+      stripRevisionAndChecksums(lCold),
+    );
+    const lJsonDep = lInc.modules
+      .find((pM) => pM.source === "src/json-user.js")
+      .dependencies.find((pD) => pD.module === "./data.json");
+    equal(lJsonDep.couldNotResolve, false);
+    equal(lJsonDep.resolved, "src/data.json");
+
+    const lShadowDep = lInc.modules
+      .find((pM) => pM.source === "src/shadow-user.js")
+      .dependencies.find((pD) => pD.module === "./thing");
+    equal(lShadowDep.resolved, "src/thing.json");
+  });
+
+  it("re-extracts importer when an added file shadows a directory with a non-index package.json main entry", async () => {
+    writeSource(
+      "package.json",
+      JSON.stringify({ name: "non-index-shadow-fixture" }),
+    );
+    writeSource(
+      "src/app.js",
+      "import entry from './custom-dir';\nexport const app = entry;\n",
+    );
+    writeSource(
+      "src/custom-dir/package.json",
+      JSON.stringify({ main: "./entry.js" }),
+    );
+    writeSource("src/custom-dir/entry.js", "export default 'from-main';\n");
+
+    const lCacheFolder = join(lWorkspace, ".cache-non-index-shadow");
+
+    const lSeeded = await runCruise({ cacheFolder: lCacheFolder });
+    const lSeededDep = lSeeded.modules
+      .find((pM) => pM.source === "src/app.js")
+      .dependencies.find((pD) => pD.module === "./custom-dir");
+    equal(lSeededDep.resolved, "src/custom-dir/entry.js");
+
+    // Add src/custom-dir.js which shadows src/custom-dir/package.json main
+    writeSource("src/custom-dir.js", "export default 'from-file';\n");
+
+    const lInc = await runCruise({ cacheFolder: lCacheFolder });
+    const lCold = await runCruise();
+    deepEqual(
+      stripRevisionAndChecksums(lInc),
+      stripRevisionAndChecksums(lCold),
+    );
+    const lAfterDep = lInc.modules
+      .find((pM) => pM.source === "src/app.js")
+      .dependencies.find((pD) => pD.module === "./custom-dir");
+    equal(lAfterDep.resolved, "src/custom-dir.js");
+  });
 });

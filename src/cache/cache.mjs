@@ -167,6 +167,7 @@ export default class Cache {
     pResolveOptions,
   ) {
     clearHashesCache();
+    const lIsContentStrategy = pCruiseOptions.cache?.strategy === "content";
     this.#revisionData =
       pRevisionData ??
       (await this.#cacheStrategy.getRevisionData(
@@ -175,13 +176,15 @@ export default class Cache {
         pCruiseOptions,
         {
           extensions: new Set(
-            scannableExtensions.concat(pCruiseOptions.extraExtensionsToScan),
+            scannableExtensions.concat(
+              pCruiseOptions.extraExtensionsToScan,
+              lIsContentStrategy ? [".json"] : [],
+            ),
           ),
         },
       ));
     this.#revisionData.cacheFormatVersion = CACHE_FORMAT_VERSION;
 
-    const lIsContentStrategy = pCruiseOptions.cache?.strategy === "content";
     let lContentDigestsCompatible = true;
     if (lIsContentStrategy) {
       this.#revisionData.ruleSetDigest = computeRuleSetDigest(pCruiseOptions);
