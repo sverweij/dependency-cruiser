@@ -8,7 +8,7 @@ import getExtension from "#utl/get-extension.mjs";
 /** @type acorn.Options */
 const ACORN_OPTIONS = {
   sourceType: "module",
-  ecmaVersion: 11,
+  ecmaVersion: "latest",
 };
 const TSCONFIG_CONSTANTS = {
   PRESERVE_JSX: 1,
