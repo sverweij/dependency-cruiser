@@ -112,7 +112,7 @@ describe("[U] acorn/extract-ES6-deps", () => {
     ]);
   });
 
-  it("does a.t.m. NOT handle certain ways of jsx notation correctly", () => {
+  it("does handle certain jsx edge cases correctly", () => {
     const lDependencies = [];
     const lInput = `import React from 'react';
 
@@ -135,20 +135,6 @@ export class ReplicateIssueComponent extends React.Component {
     deepEqual(lDependencies, [
       {
         module: "react",
-        moduleSystem: "es6",
-        dynamic: false,
-        exoticallyRequired: false,
-        dependencyTypes: ["import"],
-      },
-      {
-        module: "✖",
-        moduleSystem: "es6",
-        dynamic: false,
-        exoticallyRequired: false,
-        dependencyTypes: ["import"],
-      },
-      {
-        module: "✖",
         moduleSystem: "es6",
         dynamic: false,
         exoticallyRequired: false,

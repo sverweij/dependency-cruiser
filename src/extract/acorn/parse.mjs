@@ -8,7 +8,7 @@ import getExtension from "#utl/get-extension.mjs";
 /** @type acorn.Options */
 const ACORN_OPTIONS = {
   sourceType: "module",
-  ecmaVersion: 11,
+  ecmaVersion: "latest",
 };
 const TSCONFIG_CONSTANTS = {
   PRESERVE_JSX: 1,
@@ -43,8 +43,9 @@ export function getASTFromSource(pFileRecord, pTranspileOptions) {
       });
     }
 
-    // ecmaVersion 11 necessary for acorn to understand dynamic imports
-    // explicitly passing ecmaVersion is recommended from acorn 8
+    // ecmaVersion "latest" necessary for acorn to understand dynamic imports
+    // and other modern features. Chosen over a fixed number for future proofing.
+    // Explicitly passing ecmaVersion is recommended from acorn 8
     return acornParse(lJavaScriptSource, ACORN_OPTIONS);
   } catch {
     return acornLooseParse(lJavaScriptSource, ACORN_OPTIONS);
