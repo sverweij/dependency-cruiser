@@ -331,7 +331,7 @@ describe("[I] extract/gatherInitialSources", () => {
         ["src/a.js"],
       );
     } finally {
-      chmodSync(lSkipped, 0o600);
+      chmodSync(lSkipped, 0o700);
       rmSync(lBaseDir, { recursive: true, force: true });
     }
   });
