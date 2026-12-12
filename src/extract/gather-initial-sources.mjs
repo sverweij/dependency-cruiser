@@ -1,5 +1,5 @@
 import { readdirSync, statSync } from "node:fs";
-import { join, normalize } from "node:path";
+import { join, normalize, relative } from "node:path";
 // eslint-disable-next-line n/prefer-global/process
 import { platform } from "node:process";
 import picomatch from "picomatch";
@@ -72,14 +72,38 @@ function gatherScannableFilesFromDirectory(pDirectoryName, pOptions) {
     });
 }
 
-function expandGlob(pBaseDirectory, pScannedGlob) {
+/**
+ * Lists all files and directories below pDirectory (paths relative to
+ * pDirectory, like readdirSync's `recursive` option does), but does not descend
+ * into directories that are excluded (via the exclude or doNotFollow options).
+ *
+ * @param {string} pBaseDirectory
+ * @param {string} pDirectory
+ * @param {IStrictCruiseOptions} pOptions
+ * @returns {string[]}
+ */
+function walk(pBaseDirectory, pDirectory, pOptions) {
+  return readdirSync(join(pBaseDirectory, pDirectory), {
+    withFileTypes: true,
+  }).flatMap((pEntry) => {
+    const lRelativePath = join(pDirectory, pEntry.name);
+    if (
+      !pEntry.isDirectory() ||
+      shouldBeExcluded(pathToPosix(lRelativePath), pOptions)
+    ) {
+      return [lRelativePath];
+    }
+    return [lRelativePath, ...walk(pBaseDirectory, lRelativePath, pOptions)];
+  });
+}
+
+function expandGlob(pBaseDirectory, pScannedGlob, pOptions) {
   const isMatch = picomatch(pathToPosix(pScannedGlob.glob), {
     windows: platform === "win32",
   });
-  return readdirSync(join(pBaseDirectory, pScannedGlob.base), {
-    recursive: true,
-  })
-    .filter((pFile) => isMatch(pFile))
+  return walk(pBaseDirectory, pScannedGlob.base, pOptions)
+    .map((pPath) => relative(pScannedGlob.base || ".", pPath))
+    .filter((pFile) => isMatch(pathToPosix(pFile)))
     .map((pFile) => pathToPosix(join(pScannedGlob.base, pFile)));
 }
 
@@ -114,7 +138,7 @@ export default function gatherInitialSources(
         windows: platform === "win32",
       });
       if (lScannedGlob.isGlob) {
-        return expandGlob(lOptions.baseDir, lScannedGlob);
+        return expandGlob(lOptions.baseDir, lScannedGlob, lOptions);
       }
       return normalize(pFileDirectoryOrGlob);
     })

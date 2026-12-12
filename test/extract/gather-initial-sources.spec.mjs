@@ -1,5 +1,14 @@
 import { deepEqual, equal } from "node:assert/strict";
-import { lstatSync } from "node:fs";
+import {
+  chmodSync,
+  lstatSync,
+  mkdirSync,
+  mkdtempSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { normalizeCruiseOptions } from "#main/options/normalize.mjs";
 import p2p from "#utl/path-to-posix.mjs";
 import gatherInitialSources from "#extract/gather-initial-sources.mjs";
@@ -301,5 +310,29 @@ describe("[I] extract/gatherInitialSources", () => {
       gatherInitialSources(["test/extract/__mocks__/invalid-symlink"]),
       [],
     );
+  });
+  it("does not walk into directories that match the exclude pattern when expanding a glob", () => {
+    const lBaseDir = mkdtempSync(join(tmpdir(), "depcruise-glob-"));
+    const lSkipped = join(lBaseDir, "skipped");
+    try {
+      mkdirSync(join(lBaseDir, "src"));
+      writeFileSync(join(lBaseDir, "src", "a.js"), "export const a = 1;");
+      mkdirSync(join(lSkipped, "inner"), { recursive: true });
+      writeFileSync(join(lSkipped, "inner", "b.js"), "export const b = 1;");
+      // an unreadable directory makes a walk into it throw; pruning avoids it
+      chmodSync(lSkipped, 0o000);
+
+      deepEqual(
+        gatherInitialSources(["@(src)"], {
+          baseDir: lBaseDir,
+          exclude: { path: "^skipped" },
+          extraExtensionsToScan: [],
+        }).map(pathToPosix),
+        ["src/a.js"],
+      );
+    } finally {
+      chmodSync(lSkipped, 0o700);
+      rmSync(lBaseDir, { recursive: true, force: true });
+    }
   });
 });
