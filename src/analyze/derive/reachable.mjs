@@ -11,9 +11,9 @@ function isReachableRule(pRule) {
 
 function getReachableRules(pRuleSet) {
   return (pRuleSet?.forbidden ?? [])
-    .filter(isReachableRule)
-    .concat((pRuleSet?.allowed ?? []).filter(isReachableRule))
-    .concat((pRuleSet?.required ?? []).filter(isReachableRule));
+    .concat(pRuleSet?.allowed ?? [])
+    .concat(pRuleSet?.required ?? [])
+    .filter(isReachableRule);
 }
 
 function isModuleInRuleFrom(pRule) {

@@ -214,11 +214,12 @@ function walk(
 
   const lFilesInCurrentDirectory = readdirSync(join(baseDir, pDirectoryName))
     .map((pFileName) => join(pDirectoryName, pFileName))
-    .filter((pFilePath) =>
-      fileShouldBeKept(pFilePath, lCurrentIgnoreRules, mandatoryIgnoreRule),
-    )
-    .filter(excludeFilterFn)
-    .filter(includeOnlyFilterFn);
+    .filter(
+      (pFilePath) =>
+        fileShouldBeKept(pFilePath, lCurrentIgnoreRules, mandatoryIgnoreRule) &&
+        excludeFilterFn(pFilePath) &&
+        includeOnlyFilterFn(pFilePath),
+    );
 
   const lFiles = [];
   for (const lFile of lFilesInCurrentDirectory) {
