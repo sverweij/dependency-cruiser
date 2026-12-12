@@ -48,13 +48,14 @@ function smartURIConcat(pPrefix, pSource) {
  * @returns {string}
  */
 function deriveExternalPackageName(pSource) {
-  const lRE =
-    /node_modules\/(?<packageName>[^@][^/]+)|(?<atPackageName>@[^/]+\/[^/]+)/;
-  const lMatch = lRE.exec(pSource);
-  if (lMatch) {
-    return lMatch.groups.packageName || lMatch.groups.atPackageName;
+  // the innermost node_modules folder holds the package the module belongs to
+  // (nested node_modules, pnpm's node_modules/.pnpm/<name>@<version>/node_modules/<name>)
+  const lSegments = pSource.split("node_modules/");
+  if (lSegments.length < 2) {
+    return "";
   }
-  return "";
+  const lParts = lSegments.pop().split("/");
+  return lParts[0].startsWith("@") ? lParts.slice(0, 2).join("/") : lParts[0];
 }
 
 /**
