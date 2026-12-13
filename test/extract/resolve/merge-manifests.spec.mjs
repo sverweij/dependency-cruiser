@@ -130,4 +130,74 @@ describe("[U] extract/resolve/get-manifest-dependencies/merge-manifests", () => 
       },
     );
   });
+
+  it("merges workspaces arrays", () => {
+    deepEqual(
+      mergePackages(
+        {
+          workspaces: ["packages/*"],
+        },
+        {
+          workspaces: ["apps/*", "packages/*"],
+        },
+      ),
+      {
+        workspaces: ["packages/*", "apps/*"],
+      },
+    );
+  });
+
+  it("extracts packages array when further manifest uses object-style workspaces (e.g. yarn nohoist)", () => {
+    deepEqual(
+      mergePackages(
+        {},
+        {
+          workspaces: {
+            packages: ["packages/*", "apps/*"],
+            nohoist: ["**/react-native"],
+          },
+        },
+      ),
+      {
+        workspaces: ["packages/*", "apps/*"],
+      },
+    );
+  });
+
+  it("merges object-style workspaces from both manifests without throwing", () => {
+    deepEqual(
+      mergePackages(
+        {
+          workspaces: {
+            packages: ["sub/*"],
+          },
+        },
+        {
+          workspaces: {
+            packages: ["packages/*", "sub/*"],
+            nohoist: ["**/react-native"],
+          },
+        },
+      ),
+      {
+        workspaces: ["sub/*", "packages/*"],
+      },
+    );
+  });
+
+  it("returns empty workspaces array when workspaces object has no packages array", () => {
+    deepEqual(
+      mergePackages(
+        {},
+        {
+          workspaces: {
+            nohoist: ["**/react-native"],
+          },
+        },
+      ),
+      {
+        workspaces: [],
+      },
+    );
+  });
 });
