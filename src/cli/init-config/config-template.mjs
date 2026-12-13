@@ -10,7 +10,12 @@ module.exports = {
         "your solution (i.e. use dependency inversion, make sure the modules have a single responsibility) ",
       from: {},
       to: {
-        circular: true
+        circular: true,
+        // If you only care about runtime cycles, uncomment the viaOnly below.
+        // That makes 'no-circular' allow cycles that are closed by type-only dependencies 
+        // viaOnly: {
+        //  dependencyTypesNot: ['type-only']
+        // }
       }
     },
     {
