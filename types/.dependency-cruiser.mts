@@ -1,4 +1,4 @@
-import baseConfig from "../.dependency-cruiser.mjs";
+import baseConfig from "../.dependency-cruiser.mts";
 
 /** @type {import('./configuration.mjs').IConfiguration} */
 export default {

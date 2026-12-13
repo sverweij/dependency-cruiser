@@ -1,23 +1,73 @@
-import baseConfig from "../.dependency-cruiser.mjs";
+import baseConfig from "../.dependency-cruiser.mts";
 /** @type {import('../types/configuration.mjs').IConfiguration} */
 export default {
   ...baseConfig,
-  options: {
-    ...baseConfig.options,
-    exclude: [],
-    cache: {
-      folder: "node_modules/.cache/dependency-cruiser/unlimited",
+  forbidden: [
+    {
+      name: "folder-SDP",
+      scope: "folder",
+      severity: "info",
+      comment:
+        "This folder dependency violates the 'stable dependencies' principle as it depends on a folder that is likely to be more prone to changes.",
+      from: {},
+      to: {
+        moreUnstable: true,
+      },
     },
+    {
+      name: "SDP",
+      severity: "info",
+      comment:
+        "This dependency violates the 'stable dependencies' principle; it depends on a module that is likely to be more prone to changes than it is itself. Consider refactoring. ",
+      from: {
+        pathNot: "^test/",
+      },
+      to: {
+        moreUnstable: true,
+      },
+    },
+    {
+      name: "no-folder-cycles",
+      scope: "folder",
+      severity: "warn",
+      comment:
+        "This folder is part of a circular relationship. You might want to refactor that a bit.",
+      from: {},
+      to: {
+        circular: true,
+      },
+    },
+  ],
+  options: {
+    cache: {
+      folder: "node_modules/.cache/dependency-cruiser/show-metrics",
+    },
+    includeOnly: { path: "^(bin|src)" },
+    prefix: `vscode://file/${process.cwd()}/`,
     reporterOptions: {
+      text: {
+        highlightFocused: true,
+      },
+      "err-html": {
+        showExternalModulesUnresolved: true,
+        showAliasedModulesUnresolved: true,
+      },
       dot: {
         showMetrics: true,
-        // "filters": { "includeOnly": { "path": "(bin|src|test|types)" } },
         theme: {
           replace: false,
           graph: {
+            // "ortho" looks nicer, but with the full graph takes long
             splines: "ortho",
           },
           modules: [
+            {
+              criteria: { source: "\\.c?js$" },
+              attributes: {
+                // fontcolor: "fuchsia",
+                color: "transparent",
+              },
+            },
             {
               criteria: { matchesFocus: true },
               attributes: {
@@ -77,7 +127,7 @@ export default {
             },
             {
               criteria: {
-                source: "^src/meta\\.js$|\\.schema\\.js$",
+                source: "^src/meta\\.js$|\\.schema\\.mjs$",
               },
               attributes: { style: "filled" },
             },
@@ -101,6 +151,14 @@ export default {
             {
               criteria: { "rules[0].severity": "info" },
               attributes: { fontcolor: "blue", color: "blue" },
+            },
+            {
+              criteria: { dependencyTypes: ["export"] },
+              attributes: {
+                fontcolor: "purple",
+                color: "pink",
+                xlabel: "this is an ex port",
+              },
             },
             {
               criteria: { valid: false },

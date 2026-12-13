@@ -1,10 +1,11 @@
 /* eslint-disable max-lines */
 import { fileURLToPath } from "node:url";
+import type { IConfiguration } from "./types/configuration.d.mts";
 
 const defaultStrictRules = fileURLToPath(
   new URL("configs/recommended-strict.cjs", import.meta.url),
 );
-/** @type {import('./types/configuration.mjs').IConfiguration} */
+
 export default {
   extends: defaultStrictRules,
   forbidden: [
@@ -402,6 +403,20 @@ export default {
         couldNotResolve: false,
       },
     },
+    {
+      name: "prefer-try-import",
+      comment: 
+        "if you want to import something that might not be there, prefer tryImport (in src/utl/try-import.mjs) over tryRequire as we want to move away from commonjs as much as possible.",
+      severity: "error",
+      from: {
+        path: "^src/([^/]+/).+",
+        // only exception: vue-template-wrap as that is still commonjs 
+        pathNot: "src/extract/transpile/vue-template-wrap[.]cjs"
+      },
+      to: {
+        path: "src/utl/try-require[.]cjs$"
+      }
+    }
   ],
   options: {
     // pattern specifying which files not to follow further when encountered
@@ -724,4 +739,4 @@ export default {
       compress: true,
     },
   },
-};
+} as IConfiguration;
