@@ -1,4 +1,4 @@
-import { readdirSync, statSync } from "node:fs";
+import { readdirSync, realpathSync, statSync } from "node:fs";
 import { join, normalize, relative } from "node:path";
 // eslint-disable-next-line n/prefer-global/process
 import { platform } from "node:process";
@@ -73,35 +73,66 @@ function gatherScannableFilesFromDirectory(pDirectoryName, pOptions) {
 }
 
 /**
+ * @param {import("node:fs").Dirent} pEntry
+ * @param {string} pFullPath
+ * @returns {boolean} whether the entry is a directory, or a symlink to one
+ */
+function isDirectory(pEntry, pFullPath) {
+  return (
+    pEntry.isDirectory() ||
+    (pEntry.isSymbolicLink() &&
+      Boolean(statSync(pFullPath, { throwIfNoEntry: false })?.isDirectory()))
+  );
+}
+
+/**
  * Lists all files and directories below pDirectory (paths relative to
- * pDirectory, like readdirSync's `recursive` option does), but does not descend
- * into directories that are excluded (via the exclude or doNotFollow options).
+ * pBaseDirectory, like readdirSync's `recursive` option does, and following
+ * symlinks to directories like it does), but does not descend into directories
+ * that are excluded (via the exclude or doNotFollow options) nor into
+ * directories that would lead back to one of their own ancestors.
  *
  * @param {string} pBaseDirectory
  * @param {string} pDirectory
  * @param {IStrictCruiseOptions} pOptions
+ * @param {string[]} pAncestors real paths of the directories walked to get here
  * @returns {string[]}
  */
-function walk(pBaseDirectory, pDirectory, pOptions) {
+function walk(pBaseDirectory, pDirectory, pOptions, pAncestors) {
+  const lAncestors = [
+    ...pAncestors,
+    realpathSync(join(pBaseDirectory, pDirectory)),
+  ];
   return readdirSync(join(pBaseDirectory, pDirectory), {
     withFileTypes: true,
   }).flatMap((pEntry) => {
     const lRelativePath = join(pDirectory, pEntry.name);
+    const lFullPath = join(pBaseDirectory, lRelativePath);
     if (
-      !pEntry.isDirectory() ||
-      shouldBeExcluded(pathToPosix(lRelativePath), pOptions)
+      !isDirectory(pEntry, lFullPath) ||
+      shouldBeExcluded(pathToPosix(lRelativePath), pOptions) ||
+      lAncestors.includes(realpathSync(lFullPath))
     ) {
       return [lRelativePath];
     }
-    return [lRelativePath, ...walk(pBaseDirectory, lRelativePath, pOptions)];
+    return [
+      lRelativePath,
+      ...walk(pBaseDirectory, lRelativePath, pOptions, lAncestors),
+    ];
   });
 }
 
 function expandGlob(pBaseDirectory, pScannedGlob, pOptions) {
+  if (
+    pScannedGlob.base &&
+    shouldBeExcluded(pathToPosix(pScannedGlob.base), pOptions)
+  ) {
+    return [];
+  }
   const isMatch = picomatch(pathToPosix(pScannedGlob.glob), {
     windows: platform === "win32",
   });
-  return walk(pBaseDirectory, pScannedGlob.base, pOptions)
+  return walk(pBaseDirectory, pScannedGlob.base, pOptions, [])
     .map((pPath) => relative(pScannedGlob.base || ".", pPath))
     .filter((pFile) => isMatch(pathToPosix(pFile)))
     .map((pFile) => pathToPosix(join(pScannedGlob.base, pFile)));

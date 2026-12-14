@@ -5,6 +5,7 @@ import {
   mkdirSync,
   mkdtempSync,
   rmSync,
+  symlinkSync,
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
@@ -311,17 +312,27 @@ describe("[I] extract/gatherInitialSources", () => {
       [],
     );
   });
-  it("does not walk into directories that match the exclude pattern when expanding a glob", () => {
-    const lBaseDir = mkdtempSync(join(tmpdir(), "depcruise-glob-"));
-    const lSkipped = join(lBaseDir, "skipped");
-    try {
+  describe("glob expansion does not walk into excluded directories", () => {
+    let lBaseDir;
+    let lSkipped;
+
+    beforeEach(() => {
+      lBaseDir = mkdtempSync(join(tmpdir(), "depcruise-glob-"));
+      lSkipped = join(lBaseDir, "skipped");
       mkdirSync(join(lBaseDir, "src"));
       writeFileSync(join(lBaseDir, "src", "a.js"), "export const a = 1;");
       mkdirSync(join(lSkipped, "inner"), { recursive: true });
       writeFileSync(join(lSkipped, "inner", "b.js"), "export const b = 1;");
       // an unreadable directory makes a walk into it throw; pruning avoids it
       chmodSync(lSkipped, 0o000);
+    });
 
+    afterEach(() => {
+      chmodSync(lSkipped, 0o700);
+      rmSync(lBaseDir, { recursive: true, force: true });
+    });
+
+    it("exclude", () => {
       deepEqual(
         gatherInitialSources(["@(src)"], {
           baseDir: lBaseDir,
@@ -330,8 +341,70 @@ describe("[I] extract/gatherInitialSources", () => {
         }).map(pathToPosix),
         ["src/a.js"],
       );
+    });
+
+    it("doNotFollow", () => {
+      deepEqual(
+        gatherInitialSources(["@(src)"], {
+          baseDir: lBaseDir,
+          doNotFollow: { path: "^skipped" },
+          extraExtensionsToScan: [],
+        }).map(pathToPosix),
+        ["src/a.js"],
+      );
+    });
+
+    it("exclude that matches the (literal) base of the glob", () => {
+      deepEqual(
+        gatherInitialSources(["skipped/**/*.js"], {
+          baseDir: lBaseDir,
+          exclude: { path: "^skipped" },
+          extraExtensionsToScan: [],
+        }).map(pathToPosix),
+        [],
+      );
+    });
+  });
+
+  it("follows symlinked directories when expanding a glob", () => {
+    const lBaseDir = mkdtempSync(join(tmpdir(), "depcruise-glob-"));
+    try {
+      mkdirSync(join(lBaseDir, "real", "sub"), { recursive: true });
+      writeFileSync(join(lBaseDir, "real", "sub", "a.js"), "export {};");
+      mkdirSync(join(lBaseDir, "packages"));
+      symlinkSync(
+        join(lBaseDir, "real"),
+        join(lBaseDir, "packages", "linked"),
+        "dir",
+      );
+
+      deepEqual(
+        gatherInitialSources(["packages/**/*.js"], {
+          baseDir: lBaseDir,
+          extraExtensionsToScan: [],
+        }).map(pathToPosix),
+        ["packages/linked/sub/a.js"],
+      );
     } finally {
-      chmodSync(lSkipped, 0o700);
+      rmSync(lBaseDir, { recursive: true, force: true });
+    }
+  });
+
+  it("does not loop forever on a symlink that points to its own ancestor", () => {
+    const lBaseDir = mkdtempSync(join(tmpdir(), "depcruise-glob-"));
+    try {
+      mkdirSync(join(lBaseDir, "pkg"));
+      writeFileSync(join(lBaseDir, "pkg", "a.js"), "export {};");
+      symlinkSync(lBaseDir, join(lBaseDir, "pkg", "loop"), "dir");
+
+      deepEqual(
+        gatherInitialSources(["pkg/**/*.js"], {
+          baseDir: lBaseDir,
+          extraExtensionsToScan: [],
+        }).map(pathToPosix),
+        ["pkg/a.js"],
+      );
+    } finally {
       rmSync(lBaseDir, { recursive: true, force: true });
     }
   });
