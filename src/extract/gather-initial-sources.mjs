@@ -1,5 +1,5 @@
 import { readdirSync, realpathSync, statSync } from "node:fs";
-import { join, normalize, relative } from "node:path";
+import { dirname, join, normalize, relative, sep } from "node:path";
 // eslint-disable-next-line n/prefer-global/process
 import { platform } from "node:process";
 import picomatch from "picomatch";
@@ -109,11 +109,19 @@ function walk(pBaseDirectory, pDirectory, pOptions, pAncestors) {
     const lRelativePath = join(pDirectory, pEntry.name);
     const lFullPath = join(pBaseDirectory, lRelativePath);
     if (
-      !isDirectory(pEntry, lFullPath) ||
       shouldBeExcluded(pathToPosix(lRelativePath), pOptions) ||
-      lAncestors.includes(realpathSync(lFullPath))
+      !isDirectory(pEntry, lFullPath)
     ) {
       return [lRelativePath];
+    }
+    const lRealPath = realpathSync(lFullPath);
+    if (
+      lAncestors.includes(lRealPath) ||
+      realpathSync(dirname(lFullPath)).startsWith(lRealPath + sep)
+    ) {
+      // a link back to one of its own ancestors: not a candidate either,
+      // gathering its content would loop forever
+      return [];
     }
     return [
       lRelativePath,

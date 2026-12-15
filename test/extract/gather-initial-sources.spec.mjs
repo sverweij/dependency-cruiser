@@ -408,4 +408,50 @@ describe("[I] extract/gatherInitialSources", () => {
       rmSync(lBaseDir, { recursive: true, force: true });
     }
   });
+
+  it("does not recurse into an ancestor symlink when the glob matches directories", () => {
+    const lBaseDir = mkdtempSync(join(tmpdir(), "depcruise-glob-"));
+    try {
+      mkdirSync(join(lBaseDir, "pkg"));
+      writeFileSync(join(lBaseDir, "pkg", "a.js"), "export {};");
+      symlinkSync(lBaseDir, join(lBaseDir, "pkg", "loop"), "dir");
+
+      deepEqual(
+        gatherInitialSources(["pkg/**"], {
+          baseDir: lBaseDir,
+          extraExtensionsToScan: [],
+        }).map(pathToPosix),
+        ["pkg/a.js"],
+      );
+    } finally {
+      rmSync(lBaseDir, { recursive: true, force: true });
+    }
+  });
+
+  it("does not probe an excluded symlink", () => {
+    const lBaseDir = mkdtempSync(join(tmpdir(), "depcruise-glob-"));
+    try {
+      mkdirSync(join(lBaseDir, "pkg", "locked", "inner"), { recursive: true });
+      writeFileSync(join(lBaseDir, "pkg", "a.js"), "export {};");
+      writeFileSync(join(lBaseDir, "pkg", "locked", "b.js"), "export {};");
+      symlinkSync(
+        join(lBaseDir, "pkg", "locked", "inner"),
+        join(lBaseDir, "pkg", "link"),
+        "dir",
+      );
+      chmodSync(join(lBaseDir, "pkg", "locked"), 0o000);
+
+      deepEqual(
+        gatherInitialSources(["pkg/**/*.js"], {
+          baseDir: lBaseDir,
+          extraExtensionsToScan: [],
+          exclude: { path: "pkg/(link|locked)" },
+        }).map(pathToPosix),
+        ["pkg/a.js"],
+      );
+    } finally {
+      chmodSync(join(lBaseDir, "pkg", "locked"), 0o700);
+      rmSync(lBaseDir, { recursive: true, force: true });
+    }
+  });
 });
