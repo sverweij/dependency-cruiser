@@ -148,4 +148,24 @@ describe("[I] extract/resolve/get-manifest - combined dependencies strategy", ()
       getManifest(process.cwd(), `${dirname(process.cwd())}/`, true);
     }, /Unusual baseDir passed to package reading function/);
   });
+
+  it("falls back to the closest package.json when the file directory is outside baseDir (e.g. monorepo sibling/hoisted package)", () => {
+    process.chdir(
+      "test/extract/resolve/__fixtures__/two-level-package-jsons/packages/subthing",
+    );
+    deepEqual(
+      getManifest(
+        join(WORKINGDIR, FIXTUREDIR, "package-json-in-here"),
+        process.cwd(),
+        true,
+      ),
+      {
+        name: "package-json-in-here",
+        version: "0.0.0",
+        dependencies: {
+          modash: "11.11.11",
+        },
+      },
+    );
+  });
 });
