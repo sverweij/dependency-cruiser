@@ -24,9 +24,7 @@ function isTypeOnlyImport(pStatement) {
     pStatement.importClause &&
     (pStatement.importClause.isTypeOnly ||
       (!pStatement.importClause.name &&
-        pStatement.importClause.namedBindings &&
-        pStatement.importClause.namedBindings.elements &&
-        pStatement.importClause.namedBindings.elements.every(
+        pStatement.importClause.namedBindings?.elements?.every(
           (pElement) => pElement.isTypeOnly,
         )))
   );
