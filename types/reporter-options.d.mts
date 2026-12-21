@@ -58,10 +58,10 @@ export interface IReporterOptions {
 }
 
 export interface IReporterFiltersType {
-  exclude: IExcludeType;
-  includeOnly: IIncludeOnlyType;
-  focus: IFocusType;
-  reaches: IReachesType;
+  exclude?: IExcludeType;
+  includeOnly?: IIncludeOnlyType;
+  focus?: IFocusType;
+  reaches?: IReachesType;
 }
 
 export interface IAnonReporterOptions {
