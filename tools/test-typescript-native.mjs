@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const TYPESCRIPT_VERSION = "7.1.0-beta";
+const TYPESCRIPT_VERSION = "7.1.2";
 const PROJECT_ROOT = resolve(fileURLToPath(new URL("..", import.meta.url)));
 const EXCLUDED_ROOT_ENTRIES = new Set([".git", "node_modules", "coverage"]);
 const lTemporaryDirectory = mkdtempSync(
