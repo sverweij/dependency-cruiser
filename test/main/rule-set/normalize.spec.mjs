@@ -442,4 +442,54 @@ describe("[U] main/rule-set/normalize", () => {
       },
     );
   });
+
+  it("does not add a 'from' to a required rule that has none", () => {
+    deepEqual(
+      normalize({
+        required: [
+          {
+            name: "must-use-the-thing",
+            module: { path: "^src/" },
+            to: { path: "^src/thing\\.mjs$" },
+          },
+        ],
+      }),
+      {
+        required: [
+          {
+            scope: "module",
+            name: "must-use-the-thing",
+            severity: "warn",
+            module: { path: "^src/" },
+            to: { path: "^src/thing\\.mjs$" },
+          },
+        ],
+      },
+    );
+  });
+
+  it("does not add a 'to' to a forbidden dependents rule that has none", () => {
+    deepEqual(
+      normalize({
+        forbidden: [
+          {
+            name: "no-orphan-utils",
+            module: { path: "^src/utl/" },
+            from: { path: "^src/" },
+          },
+        ],
+      }),
+      {
+        forbidden: [
+          {
+            scope: "module",
+            name: "no-orphan-utils",
+            severity: "warn",
+            module: { path: "^src/utl/" },
+            from: { path: "^src/" },
+          },
+        ],
+      },
+    );
+  });
 });
