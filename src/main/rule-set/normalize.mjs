@@ -92,13 +92,12 @@ function normalizeVias(pRuleTo) {
  * @returns {IStrictAnyRuleType}
  */
 function normalizeRule(pRule) {
-  const lRuleTo = normalizeVias(pRule.to);
   return {
     ...pRule,
     severity: normalizeSeverity(pRule.severity),
     name: normalizeName(pRule.name),
-    from: normalizeREProperties(pRule.from),
-    to: normalizeREProperties(lRuleTo),
+    ...(pRule.from ? { from: normalizeREProperties(pRule.from) } : {}),
+    ...(pRule.to ? { to: normalizeREProperties(normalizeVias(pRule.to)) } : {}),
     scope: normalizeScope(pRule.scope),
     ...(pRule.module ? { module: normalizeREProperties(pRule.module) } : {}),
   };
