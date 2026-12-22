@@ -330,12 +330,15 @@ export default class IndexedModuleGraph {
       return [];
     }
     const lCycleVertices = this.#getCycleVertices();
+    const lCurrentVertex = lCycleVertices.get(pCurrentSource);
 
     this.#searchStart = this.#clock;
+    this.#clock += 1;
+    lCurrentVertex.visitedAt = this.#clock;
     return this.#getCycle(
       lCycleVertices.get(pInitialSource),
       lCurrentDependency,
-      lCycleVertices.get(pCurrentSource),
+      lCurrentVertex,
     );
   }
 }
