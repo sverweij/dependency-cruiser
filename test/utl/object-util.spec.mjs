@@ -13,6 +13,12 @@ describe("[U] object-util", () => {
       const lObject = { a: { b: { c: 123 } } };
       equal(has(lObject, "a.b.d"), false);
     });
+
+    it("should return true if the value at the specified path is falsy", () => {
+      equal(has({ a: { b: false } }, "a.b"), true);
+      equal(has({ a: { b: 0 } }, "a.b"), true);
+      equal(has({ a: { b: "" } }, "a.b"), true);
+    });
   });
 
   describe("[U] get", () => {
@@ -29,6 +35,16 @@ describe("[U] object-util", () => {
     it("should return undefined if the path does not exist and no default value is provided", () => {
       const lObject = { a: { b: { c: 123 } } };
       equal(get(lObject, "a.b.d"), undefined);
+    });
+
+    it("should return falsy values instead of the default value", () => {
+      equal(get({ a: { b: false } }, "a.b", "default"), false);
+      equal(get({ a: { b: 0 } }, "a.b", "default"), 0);
+      equal(get({ a: { b: "" } }, "a.b", "default"), "");
+    });
+
+    it("should return the default value if an intermediate value is falsy", () => {
+      equal(get({ a: false }, "a.b", "default"), "default");
     });
   });
 

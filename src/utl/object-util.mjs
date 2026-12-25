@@ -6,11 +6,19 @@ export function get(pObject, pPath, pDefault) {
   }
   const lPathArray = pPath.match(/([^[.\]])+/g);
 
-  const lReturnValue = lPathArray.reduce((pPreviousObject, pKey) => {
-    return pPreviousObject && pPreviousObject[pKey];
-  }, pObject);
+  let lReturnValue = pObject;
+  for (const lKey of lPathArray) {
+    if (
+      lReturnValue === null ||
+      lReturnValue === undefined ||
+      !(lKey in Object(lReturnValue))
+    ) {
+      return pDefault;
+    }
+    lReturnValue = lReturnValue[lKey];
+  }
 
-  if (!lReturnValue) {
+  if (lReturnValue === undefined) {
     return pDefault;
   }
   return lReturnValue;
@@ -35,5 +43,5 @@ export function set(pObject, pPath, pValue) {
  * @returns {boolean}
  */
 export function has(pObject, pPath) {
-  return Boolean(get(pObject, pPath));
+  return get(pObject, pPath) !== undefined;
 }
