@@ -5,8 +5,7 @@ updates:
     schedule:
       interval: "weekly"
     commit-message:
-      prefix: "ci"
-      include: scope
+      prefix: "chore(gha)"
     groups:
       "all versions of actions":
         update-types:
