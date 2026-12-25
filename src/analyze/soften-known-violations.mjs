@@ -36,7 +36,8 @@ function softenDependencyViolation(
 
 function softenDependencyViolations(
   pDependency,
-  pModuleSource,
+  pFrom,
+  pTo,
   pKnownDependencyViolations,
   pSoftenedSeverity,
 ) {
@@ -47,8 +48,8 @@ function softenDependencyViolations(
         softenDependencyViolation(
           {
             rule: pRule,
-            from: pModuleSource,
-            to: pDependency.resolved,
+            from: pFrom,
+            to: pTo,
             cycle: pDependency.cycle,
           },
           pKnownDependencyViolations,
@@ -92,6 +93,7 @@ function softenKnownViolation(pModule, pKnownViolations, pSoftenedSeverity) {
       softenDependencyViolations(
         pDependency,
         pModule.source,
+        pDependency.resolved,
         pKnownViolations.filter((pKnownViolation) =>
           ["dependency", "cycle", "instability"].includes(pKnownViolation.type),
         ),
@@ -100,11 +102,59 @@ function softenKnownViolation(pModule, pKnownViolations, pSoftenedSeverity) {
     ),
   };
 
-  // TODO: folder level violations (e.g. with 'instability' rules - these need
-  // to be softened within the "folders" node, which lives next to the "modules"
-  // one)
-
   return lReturnValue;
+}
+
+/**
+ *
+ * @param {import("../../types/cruise-result.mjs").IFolder} pFolder
+ * @param {import("../../types/baseline-violations.mjs").IBaselineViolations} pKnownViolations
+ * @param {import("../../types/shared-types.mjs").SeverityType} pSoftenedSeverity
+ * @returns {import("../../types/cruise-result.mjs").IFolder}
+ */
+function softenKnownFolderViolation(
+  pFolder,
+  pKnownViolations,
+  pSoftenedSeverity,
+) {
+  const lKnownFolderViolations = pKnownViolations.filter((pKnownViolation) =>
+    ["folder", "cycle", "instability"].includes(pKnownViolation.type),
+  );
+
+  return {
+    ...pFolder,
+    dependencies: pFolder.dependencies.map((pDependency) =>
+      softenDependencyViolations(
+        pDependency,
+        pFolder.name,
+        pDependency.name,
+        lKnownFolderViolations,
+        pSoftenedSeverity,
+      ),
+    ),
+  };
+}
+
+/**
+ *
+ * @param {import("../../types/cruise-result.mjs").IFolder[]} pFolders
+ * @param {import("../../types/baseline-violations.mjs").IBaselineViolations} pKnownViolations
+ * @param {boolean} pIgnoreKnown
+ * @param {import("../../types/shared-types.mjs").SeverityType} pSoftenedSeverity
+ * @returns {import("../../types/cruise-result.mjs").IFolder[]}
+ */
+export function softenKnownFolderViolations(
+  pFolders,
+  pKnownViolations,
+  pIgnoreKnown,
+  pSoftenedSeverity = "ignore",
+) {
+  if (pKnownViolations && !(pIgnoreKnown === false)) {
+    return pFolders.map((pFolder) =>
+      softenKnownFolderViolation(pFolder, pKnownViolations, pSoftenedSeverity),
+    );
+  }
+  return pFolders;
 }
 
 /**
