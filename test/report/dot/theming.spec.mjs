@@ -13,6 +13,21 @@ describe("[U] report/dot/theming - determineModuleColors - default theme", () =>
     );
   });
 
+  it("matches criteria with a falsy value (e.g. coreModule: false)", () => {
+    deepEqual(
+      getThemeAttributes({ coreModule: false }, [
+        { criteria: { coreModule: false }, attributes: { color: "red" } },
+      ]),
+      { color: "red" },
+    );
+    deepEqual(
+      getThemeAttributes({ coreModule: true }, [
+        { criteria: { coreModule: false }, attributes: { color: "red" } },
+      ]),
+      {},
+    );
+  });
+
   it("couldNotResolve => red", () => {
     deepEqual(
       getThemeAttributes({ couldNotResolve: true }, normalizeTheme({}).modules),
