@@ -2,8 +2,7 @@
   {
     "title": "test on dependency-cruiser cjs fixture one",
     "input": {
-      "fileName": "../dependency-cruiser/test/extract/__mocks__/cjs/root_one.js",
-      "baseDir": "../dependency-cruiser",
+      "fileName": "./test/extract/__mocks__/cjs/root_one.js",
       "moduleSystems": ["cjs"]
     },
     "expected": [
