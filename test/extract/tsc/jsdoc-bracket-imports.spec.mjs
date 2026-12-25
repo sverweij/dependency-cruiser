@@ -245,6 +245,139 @@ describe("[U] ast-extractors/extract-typescript - jsdoc 'bracket' imports", () =
     );
   });
 
+  it("extracts from the @property tags of a @typedef", () => {
+    deepEqual(
+      extractTypescript(
+        `/**
+        * @typedef {object} Greeting
+        * @property {import('./hello.mjs').hello} hello a hello
+        * @property {Array<import('./goodbye.mjs').wave>} [waves] some waves
+        */`,
+        [],
+        true,
+      ),
+      [
+        {
+          module: "./hello.mjs",
+          moduleSystem: "es6",
+          dynamic: false,
+          exoticallyRequired: false,
+          dependencyTypes: [
+            "type-only",
+            "import",
+            "jsdoc",
+            "jsdoc-bracket-import",
+          ],
+        },
+        {
+          module: "./goodbye.mjs",
+          moduleSystem: "es6",
+          dynamic: false,
+          exoticallyRequired: false,
+          dependencyTypes: [
+            "type-only",
+            "import",
+            "jsdoc",
+            "jsdoc-bracket-import",
+          ],
+        },
+      ],
+    );
+  });
+
+  it("extracts from the @param & @returns tags of a @callback", () => {
+    deepEqual(
+      extractTypescript(
+        `/**
+        * @callback GreetingFinder
+        * @param {import('./hello.mjs').hello} pHello a hello
+        * @returns {import('./goodbye.mjs').wave} a goodbye
+        */`,
+        [],
+        true,
+      ),
+      [
+        {
+          module: "./hello.mjs",
+          moduleSystem: "es6",
+          dynamic: false,
+          exoticallyRequired: false,
+          dependencyTypes: [
+            "type-only",
+            "import",
+            "jsdoc",
+            "jsdoc-bracket-import",
+          ],
+        },
+        {
+          module: "./goodbye.mjs",
+          moduleSystem: "es6",
+          dynamic: false,
+          exoticallyRequired: false,
+          dependencyTypes: [
+            "type-only",
+            "import",
+            "jsdoc",
+            "jsdoc-bracket-import",
+          ],
+        },
+      ],
+    );
+  });
+
+  it("extracts from the constraint of a @template", () => {
+    deepEqual(
+      extractTypescript(
+        `/**
+        * @template {import('./hello.mjs').hello} T
+        * @param {T} pHello a hello
+        */
+        function greet(pHello) {}`,
+        [],
+        true,
+      ),
+      [
+        {
+          module: "./hello.mjs",
+          moduleSystem: "es6",
+          dynamic: false,
+          exoticallyRequired: false,
+          dependencyTypes: [
+            "type-only",
+            "import",
+            "jsdoc",
+            "jsdoc-bracket-import",
+          ],
+        },
+      ],
+    );
+  });
+
+  it("extracts from the type arguments of an @extends", () => {
+    deepEqual(
+      extractTypescript(
+        `/** @extends {Set<import('./hello.mjs').hello>} */
+        class Greetings extends Set {}`,
+        [],
+        true,
+      ),
+      [
+        {
+          module: "./hello.mjs",
+          moduleSystem: "es6",
+          dynamic: false,
+          exoticallyRequired: false,
+          dependencyTypes: [
+            "type-only",
+            "import",
+            "jsdoc",
+            "jsdoc-bracket-import",
+          ],
+        },
+      ],
+    );
+  });
+
   it("leaves @type things alone that are not imports (but that look a bit like them)", () => {
     deepEqual(
       extractTypescript(
