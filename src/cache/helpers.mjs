@@ -26,6 +26,13 @@ function hash(pString) {
 const HASHES_CACHE = new Map();
 
 /**
+ * Clears the in-memory file hash cache so subsequent cruises re-read disk state.
+ */
+export function clearHashesCache() {
+  HASHES_CACHE.clear();
+}
+
+/**
  * @param {string} pFileName
  * @returns {string}
  */

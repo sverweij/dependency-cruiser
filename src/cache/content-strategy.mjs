@@ -74,6 +74,7 @@ export default class ContentStrategy {
           extensions: lOptions.extensions,
           includeOnly: pCruiseOptions.includeOnly,
           exclude: pCruiseOptions.exclude,
+          cacheFolder: pCruiseOptions.cache?.folder,
         })
       ).filter(isInterestingChangeType(lOptions.interestingChangeTypes)),
     };
