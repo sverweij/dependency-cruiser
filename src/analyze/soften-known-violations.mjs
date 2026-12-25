@@ -149,7 +149,7 @@ export function softenKnownFolderViolations(
   pIgnoreKnown,
   pSoftenedSeverity = "ignore",
 ) {
-  if (pKnownViolations && (pIgnoreKnown !== false)) {
+  if (pKnownViolations && pIgnoreKnown !== false) {
     return pFolders.map((pFolder) =>
       softenKnownFolderViolation(pFolder, pKnownViolations, pSoftenedSeverity),
     );
