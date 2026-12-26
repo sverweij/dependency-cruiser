@@ -14,7 +14,7 @@ function writeToFile(pOutputTo, pDependencyString) {
 }
 
 /**
- * Writes the string pString to stdout in chunks of pBufferSize size.
+ * Writes the string pString to stdout in chunks of pBufferSize bytes.
  *
  * When writing to a pipe, it's possible that pipe's buffer is full.
  * To prevent this problem from happening we should take the value at which
@@ -27,14 +27,14 @@ function writeToFile(pOutputTo, pDependencyString) {
  * @returns {void} nothing
  */
 function writeToStdOut(pString, pBufferSize = PIPE_BUFFER_SIZE) {
-  const lNumberOfChunks = Math.ceil(pString.length / pBufferSize);
+  const lBuffer = Buffer.from(pString, "utf8");
+  const lNumberOfChunks = Math.ceil(lBuffer.length / pBufferSize);
 
   /* eslint no-plusplus: 0 */
   for (let lIndex = 0; lIndex < lNumberOfChunks; lIndex++) {
     const lChunkStart = lIndex * pBufferSize;
     process.stdout.write(
-      pString.substring(lChunkStart, lChunkStart + pBufferSize),
-      "utf8",
+      lBuffer.subarray(lChunkStart, lChunkStart + pBufferSize),
     );
   }
 }
