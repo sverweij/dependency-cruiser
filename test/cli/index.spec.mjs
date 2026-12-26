@@ -365,15 +365,16 @@ describe("[E] cli/index", () => {
     });
 
     it("dependency-cruise test/cli/__fixtures__ without rules will report no dependency violations on stdout", async () => {
-      let lFeedback = "";
-      process.stdout.write = (pChunk) => {
-        lFeedback = pChunk;
+      const lFeedbackChunks = [];
+      process.stdout.write = (pChunk, pEncoding) => {
+        lFeedbackChunks.push(Buffer.from(pChunk, pEncoding));
+        return true;
       };
       const lExitCode = await cli(["test/cli/__fixtures__"]);
       process.stdout.write = lOriginalStdoutWrite;
 
       match(
-        lFeedback,
+        Buffer.concat(lFeedbackChunks).toString("utf8"),
         /no dependency violations found \([0-9]{3} modules, [0-9]{2} dependencies cruised\)/,
       );
       equal(lExitCode, 0);
