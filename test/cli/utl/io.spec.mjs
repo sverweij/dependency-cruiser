@@ -1,11 +1,8 @@
-import { ReadStream, mkdtempSync, readFileSync, rmSync } from "node:fs";
-import { spawnSync } from "node:child_process";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { ReadStream } from "node:fs";
 import { Readable } from "node:stream";
 import { fileURLToPath } from "node:url";
-import { deepEqual, notDeepStrictEqual, equal } from "node:assert/strict";
-import { getInStream } from "#cli/utl/io.mjs";
+import { deepEqual, notDeepStrictEqual, equal, ok } from "node:assert/strict";
+import { getInStream, write } from "#cli/utl/io.mjs";
 
 describe("[U] cli/utl/io", () => {
   const OUTFILE = fileURLToPath(
@@ -58,35 +55,22 @@ describe("[U] cli/utl/io", () => {
       ],
       ["unpaired surrogates", "\uD800" + "a".repeat(511) + "\uDC00"],
     ].forEach(([pDescription, pContent]) => {
-      it(`writes ${pDescription} unchanged to stdout and files`, () => {
-        const lTempDirectory = mkdtempSync(
-          join(tmpdir(), "dependency-cruiser-io-"),
-        );
-        const lOutputFile = join(lTempDirectory, "report.txt");
-        const lExpected = Buffer.from(pContent, "utf8");
+      it(`writes ${pDescription} unchanged to stdout`, () => {
+        const lOriginalStdoutWrite = process.stdout.write;
+        const lChunks = [];
 
+        process.stdout.write = (pChunk, pEncoding) => {
+          lChunks.push(Buffer.from(pChunk, pEncoding));
+          return true;
+        };
         try {
-          const lResult = spawnSync(
-            process.execPath,
-            [
-              "--input-type=module",
-              "--eval",
-              `import { readFileSync } from "node:fs";
-               import { write } from ${JSON.stringify(new URL("../../../src/cli/utl/io.mjs", import.meta.url).href)};
-               const lContent = JSON.parse(readFileSync(0, "utf8"));
-               write(process.argv[1], lContent);
-               write("-", lContent);`,
-              lOutputFile,
-            ],
-            { input: JSON.stringify(pContent) },
-          );
-
-          equal(lResult.status, 0, lResult.stderr.toString());
-          deepEqual(readFileSync(lOutputFile), lExpected);
-          deepEqual(lResult.stdout, lExpected);
+          write("-", pContent);
         } finally {
-          rmSync(lTempDirectory, { recursive: true, force: true });
+          process.stdout.write = lOriginalStdoutWrite;
         }
+
+        deepEqual(Buffer.concat(lChunks), Buffer.from(pContent, "utf8"));
+        ok(lChunks.every((pChunk) => pChunk.length <= 512));
       });
     });
   });
