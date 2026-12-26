@@ -54,6 +54,11 @@ describe("[U] object-util", () => {
 
     it("should return the default value if an intermediate value is falsy", () => {
       equal(get({ a: false }, "a.b", "default"), "default");
+      // inherited properties of boxed falsy primitives don't count either
+      equal(get({ a: false }, "a.toString", "default"), "default");
+      equal(get({ a: 0 }, "a.toString", "default"), "default");
+      equal(get({ a: "" }, "a.length", "default"), "default");
+      equal(has({ a: false }, "a.toString"), false);
     });
 
     it("should return the default for a falsy object or path", () => {

@@ -8,11 +8,7 @@ export function get(pObject, pPath, pDefault) {
 
   let lReturnValue = pObject;
   for (const lKey of lPathArray) {
-    if (
-      lReturnValue === null ||
-      lReturnValue === undefined ||
-      !(lKey in Object(lReturnValue))
-    ) {
+    if (!lReturnValue || !(lKey in Object(lReturnValue))) {
       return pDefault;
     }
     lReturnValue = lReturnValue[lKey];
