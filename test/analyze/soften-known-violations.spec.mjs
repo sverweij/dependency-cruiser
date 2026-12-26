@@ -1,5 +1,7 @@
 import { deepEqual } from "node:assert/strict";
-import softenKnownViolations from "#analyze/soften-known-violations.mjs";
+import softenKnownViolations, {
+  softenKnownFolderViolations,
+} from "#analyze/soften-known-violations.mjs";
 
 describe("[U] analyze/soften-known-violations - modules violations", () => {
   /** @type import("../../types/baseline-violations").IBaselineViolations */
@@ -675,6 +677,173 @@ describe("[U] analyze/soften-known-violations - dependency violations", () => {
     deepEqual(
       softenKnownViolations(lModules, lKnownSelfReferenceViolation, "ignore"),
       lSoftenedModules,
+    );
+  });
+});
+
+describe("[U] analyze/soften-known-violations - folder violations", () => {
+  /** @type import("../../types/baseline-violations").IBaselineViolations */
+  const lKnownFolderViolations = [
+    {
+      type: "folder",
+      from: "src/a",
+      to: "src/b",
+      rule: { name: "no-a-to-b", severity: "error" },
+    },
+    {
+      type: "cycle",
+      from: "src/a",
+      to: "src/b",
+      rule: { name: "no-folder-cycle", severity: "error" },
+      cycle: [
+        { name: "src/b", dependencyTypes: [] },
+        { name: "src/a", dependencyTypes: [] },
+      ],
+    },
+    {
+      type: "instability",
+      from: "src/cli",
+      to: "src/main",
+      rule: { name: "SDP", severity: "warn" },
+      metrics: {
+        from: { instability: 0.5 },
+        to: { instability: 0.8 },
+      },
+    },
+  ];
+
+  it("softens known folder, folder cycle, and folder instability violations", () => {
+    const lFolders = [
+      {
+        name: "src/a",
+        dependencies: [
+          {
+            name: "src/b",
+            valid: false,
+            circular: true,
+            cycle: [
+              { name: "src/b", dependencyTypes: [] },
+              { name: "src/a", dependencyTypes: [] },
+            ],
+            rules: [
+              { name: "no-a-to-b", severity: "error" },
+              { name: "no-folder-cycle", severity: "error" },
+              { name: "unknown-folder-rule", severity: "error" },
+            ],
+          },
+          {
+            name: "src/c",
+            valid: true,
+          },
+        ],
+      },
+      {
+        name: "src/cli",
+        dependencies: [
+          {
+            name: "src/main",
+            valid: false,
+            rules: [{ name: "SDP", severity: "warn" }],
+          },
+        ],
+      },
+    ];
+
+    const lExpected = [
+      {
+        name: "src/a",
+        dependencies: [
+          {
+            name: "src/b",
+            valid: false,
+            circular: true,
+            cycle: [
+              { name: "src/b", dependencyTypes: [] },
+              { name: "src/a", dependencyTypes: [] },
+            ],
+            rules: [
+              { name: "no-a-to-b", severity: "ignore" },
+              { name: "no-folder-cycle", severity: "ignore" },
+              { name: "unknown-folder-rule", severity: "error" },
+            ],
+          },
+          {
+            name: "src/c",
+            valid: true,
+          },
+        ],
+      },
+      {
+        name: "src/cli",
+        dependencies: [
+          {
+            name: "src/main",
+            valid: false,
+            rules: [{ name: "SDP", severity: "ignore" }],
+          },
+        ],
+      },
+    ];
+
+    deepEqual(
+      softenKnownFolderViolations(lFolders, lKnownFolderViolations),
+      lExpected,
+    );
+  });
+
+  it("leaves folder violations alone when ignoreKnown is false", () => {
+    const lFolders = [
+      {
+        name: "src/a",
+        dependencies: [
+          {
+            name: "src/b",
+            valid: false,
+            rules: [{ name: "no-a-to-b", severity: "error" }],
+          },
+        ],
+      },
+    ];
+
+    deepEqual(
+      softenKnownFolderViolations(lFolders, lKnownFolderViolations, false),
+      lFolders,
+    );
+  });
+
+  it("softens known folder violations to the specified severity", () => {
+    const lFolders = [
+      {
+        name: "src/a",
+        dependencies: [
+          {
+            name: "src/b",
+            valid: false,
+            rules: [{ name: "no-a-to-b", severity: "error" }],
+          },
+        ],
+      },
+    ];
+
+    deepEqual(
+      softenKnownFolderViolations(
+        lFolders,
+        lKnownFolderViolations,
+        true,
+        "info",
+      ),
+      [
+        {
+          name: "src/a",
+          dependencies: [
+            {
+              name: "src/b",
+              valid: false,
+              rules: [{ name: "no-a-to-b", severity: "info" }],
+            },
+          ],
+        },
+      ],
     );
   });
 });
