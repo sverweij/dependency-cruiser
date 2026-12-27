@@ -46,4 +46,8 @@ describe("[U] ast-extractors/extract-typescript - re-exports", () => {
       },
     ]);
   });
+
+  it("ignores malformed export declarations without a string module specifier", () => {
+    deepEqual(extractTypescript("export * from -foo"), []);
+  });
 });

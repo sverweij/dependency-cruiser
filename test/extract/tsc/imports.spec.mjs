@@ -102,4 +102,8 @@ describe("[U] ast-extractors/extract-typescript - regular imports", () => {
       ],
     );
   });
+
+  it("ignores malformed import declarations without a string module specifier", () => {
+    deepEqual(extractTypescript('@import-another="resetWizard"'), []);
+  });
 });
