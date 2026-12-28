@@ -1,5 +1,5 @@
-import { equal } from "node:assert/strict";
-import { replaceGroupPlaceholders } from "#utl/regex-util.mjs";
+import { deepEqual, equal } from "node:assert/strict";
+import { extractGroups, replaceGroupPlaceholders } from "#utl/regex-util.mjs";
 
 describe("[U] utl/regex-util", () => {
   it("replaceGroupPlaceholders - leaves re alone if passed empty match result", () => {
@@ -39,5 +39,20 @@ describe("[U] utl/regex-util", () => {
       replaceGroupPlaceholders("$1|$2", ["start/thing/part", "start", "part"]),
       "start|part",
     );
+  });
+
+  it("extractGroups - keeps group positions when an optional group does not match", () => {
+    const lGroups = extractGroups({ path: "^src/(?:(a)/)?(b)/" }, "src/b/x");
+
+    deepEqual(lGroups, ["src/b/", "", "b"]);
+    equal(replaceGroupPlaceholders("$1|$2", lGroups), "|b");
+  });
+
+  it("extractGroups - returns all groups when every group matches", () => {
+    deepEqual(extractGroups({ path: "^src/(?:(a)/)?(b)/" }, "src/a/b/x"), [
+      "src/a/b/",
+      "a",
+      "b",
+    ]);
   });
 });

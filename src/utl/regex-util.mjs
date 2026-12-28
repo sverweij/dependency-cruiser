@@ -46,9 +46,10 @@ export function extractGroups(pFromRestriction, pActualPath) {
     );
 
     if (lMatchResult && lMatchResult.length > 1) {
-      lReturnValue = lMatchResult.filter(
-        (pResult) => typeof pResult === "string",
-      );
+      // keep group positions: an unmatched optional group is
+      // undefined, and dropping it would shift later groups
+      // into the wrong $n placeholder
+      lReturnValue = lMatchResult.map((pResult) => pResult ?? "");
     }
   }
   return lReturnValue;
