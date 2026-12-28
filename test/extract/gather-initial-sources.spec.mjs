@@ -9,7 +9,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, parse } from "node:path";
 import { normalizeCruiseOptions } from "#main/options/normalize.mjs";
 import p2p from "#utl/path-to-posix.mjs";
 import gatherInitialSources from "#extract/gather-initial-sources.mjs";
@@ -396,6 +396,25 @@ describe("[I] extract/gatherInitialSources", () => {
       mkdirSync(join(lBaseDir, "pkg"));
       writeFileSync(join(lBaseDir, "pkg", "a.js"), "export {};");
       symlinkSync(lBaseDir, join(lBaseDir, "pkg", "loop"), "dir");
+
+      deepEqual(
+        gatherInitialSources(["pkg/**/*.js"], {
+          baseDir: lBaseDir,
+          extraExtensionsToScan: [],
+        }).map(pathToPosix),
+        ["pkg/a.js"],
+      );
+    } finally {
+      rmSync(lBaseDir, { recursive: true, force: true });
+    }
+  });
+
+  it("does not walk the whole file system on a symlink that points to its root", () => {
+    const lBaseDir = mkdtempSync(join(tmpdir(), "depcruise-glob-"));
+    try {
+      mkdirSync(join(lBaseDir, "pkg"));
+      writeFileSync(join(lBaseDir, "pkg", "a.js"), "export {};");
+      symlinkSync(parse(lBaseDir).root, join(lBaseDir, "pkg", "loop"), "dir");
 
       deepEqual(
         gatherInitialSources(["pkg/**/*.js"], {

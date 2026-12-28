@@ -86,6 +86,18 @@ function isDirectory(pEntry, pFullPath) {
 }
 
 /**
+ * @param {string} pRealPath
+ * @param {string} pRealDirectory
+ * @returns {boolean} whether pRealPath is somewhere below pRealDirectory
+ */
+function isBelow(pRealPath, pRealDirectory) {
+  // the root of a file system already ends with a separator
+  return pRealPath.startsWith(
+    pRealDirectory.endsWith(sep) ? pRealDirectory : pRealDirectory + sep,
+  );
+}
+
+/**
  * Lists all files and directories below pDirectory (paths relative to
  * pBaseDirectory, like readdirSync's `recursive` option does, and following
  * symlinks to directories like it does), but does not descend into directories
@@ -117,7 +129,7 @@ function walk(pBaseDirectory, pDirectory, pOptions, pAncestors) {
     const lRealPath = realpathSync(lFullPath);
     if (
       lAncestors.includes(lRealPath) ||
-      realpathSync(dirname(lFullPath)).startsWith(lRealPath + sep)
+      isBelow(realpathSync(dirname(lFullPath)), lRealPath)
     ) {
       // a link back to one of its own ancestors: not a candidate either,
       // gathering its content would loop forever
