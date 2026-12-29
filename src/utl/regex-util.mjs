@@ -48,8 +48,13 @@ export function extractGroups(pFromRestriction, pActualPath) {
     if (lMatchResult && lMatchResult.length > 1) {
       // keep group positions: an unmatched optional group is
       // undefined, and dropping it would shift later groups
-      // into the wrong $n placeholder
-      lReturnValue = lMatchResult.map((pResult) => pResult ?? "");
+      // into the wrong $n placeholder. Keep the placeholder itself
+      // for an unmatched group: an empty string would turn e.g.
+      // "$1|$2" into "|b", a regex with an empty alternative that
+      // matches every path.
+      lReturnValue = lMatchResult.map(
+        (pResult, pIndex) => pResult ?? `$${pIndex}`,
+      );
     }
   }
   return lReturnValue;

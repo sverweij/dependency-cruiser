@@ -44,8 +44,8 @@ describe("[U] utl/regex-util", () => {
   it("extractGroups - keeps group positions when an optional group does not match", () => {
     const lGroups = extractGroups({ path: "^src/(?:(a)/)?(b)/" }, "src/b/x");
 
-    deepEqual(lGroups, ["src/b/", "", "b"]);
-    equal(replaceGroupPlaceholders("$1|$2", lGroups), "|b");
+    deepEqual(lGroups, ["src/b/", "$1", "b"]);
+    equal(replaceGroupPlaceholders("$1|$2", lGroups), "$1|b");
   });
 
   it("extractGroups - returns all groups when every group matches", () => {
