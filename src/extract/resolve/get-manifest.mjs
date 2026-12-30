@@ -1,4 +1,4 @@
-import { join, dirname, sep } from "node:path";
+import { join, dirname, sep, isAbsolute, relative } from "node:path";
 import { readFileSync } from "node:fs";
 import mergePackages from "./merge-manifests.mjs";
 
@@ -87,18 +87,35 @@ function getIntermediatePaths(pFileDirectory, pBaseDirectory) {
   return lReturnValue;
 }
 
+function isInsideDirectory(pChildDirectory, pParentDirectory) {
+  const lRelativePath = relative(pParentDirectory, pChildDirectory);
+
+  return (
+    lRelativePath === "" ||
+    (!lRelativePath.startsWith("..") && !isAbsolute(lRelativePath))
+  );
+}
+
+function throwUnusualBaseDirError(pBaseDirectory) {
+  throw new Error(
+    `Unexpected Error: Unusual baseDir passed to package reading function: '${pBaseDirectory}'\n` +
+      `Please file a bug: https://github.com/sverweij/dependency-cruiser/issues/new?template=bug-report.md` +
+      `&title=Unexpected Error: Unusual baseDir passed to package reading function: '${pBaseDirectory}'`,
+  );
+}
+
 function getCombinedManifests(pFileDirectory, pBaseDirectory) {
-  // The way this is called, this shouldn't happen. If it is, there's
-  // something gone terribly awry
-  if (
-    !pFileDirectory.startsWith(pBaseDirectory) ||
-    pBaseDirectory.endsWith(sep)
-  ) {
-    throw new Error(
-      `Unexpected Error: Unusual baseDir passed to package reading function: '${pBaseDirectory}'\n` +
-        `Please file a bug: https://github.com/sverweij/dependency-cruiser/issues/new?template=bug-report.md` +
-        `&title=Unexpected Error: Unusual baseDir passed to package reading function: '${pBaseDirectory}'`,
-    );
+  if (pBaseDirectory.endsWith(sep) || pBaseDirectory.endsWith("/")) {
+    throwUnusualBaseDirError(pBaseDirectory);
+  }
+  if (!isInsideDirectory(pFileDirectory, pBaseDirectory)) {
+    // A non-absolute baseDir alongside an absolute fileDir indicates a caller bug;
+    // otherwise pFileDirectory simply lies outside baseDir (e.g. a monorepo sibling
+    // or hoisted node_modules), so fall back to the closest package.json.
+    if (isAbsolute(pFileDirectory) && !isAbsolute(pBaseDirectory)) {
+      throwUnusualBaseDirError(pBaseDirectory);
+    }
+    return getSingleManifest(pFileDirectory);
   }
   // despite the two parameters this function has, we only use the pFileDirectory
   // parameter as cache key. This is deliberate as the pBaseDirectory will
