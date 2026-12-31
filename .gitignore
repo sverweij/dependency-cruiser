@@ -18,6 +18,7 @@
 .cache
 .clinic/
 .nyc_output
+.perf/
 coverage
 dependency-violations.html
 isolate-*-v8.log
