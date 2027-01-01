@@ -14,6 +14,11 @@ The ref must be v18.8.0 or later: older versions don't support the native
 typescript compiler the scenarios use. Only one run at a time: runs share
 `.perf/`.
 
+`--scenario` must name a scenario from the list below; `--pairs` must be a
+positive integer; `--time-budget` must be finite and positive; and
+`--confidence` must be strictly between 0 and 1. Invalid arguments exit with
+code 2 before setup begins.
+
 The first run installs dependencies and the native typescript compiler for both
 sides (into `.perf/`, needs network or a filled npm cache); after that it works
 off line as long as `package-lock.json` doesn't change.
@@ -29,7 +34,9 @@ In `.perf/results/<timestamp>/`:
 - `summary.md`: verdict, noise and numbers
 - `samples.ndjson`: all raw measurements
 
-Exit code: `0` pass, `1` regression, `2` inconclusive or invalid.
+Exit code: `0` pass, `1` regression, `2` inconclusive or invalid. `node --run`
+reports any failure as `1`; call `node tools/perf/run.mjs` directly to tell them
+apart (e.g. on CI).
 
 ### Gates
 
@@ -58,6 +65,9 @@ detect (half the width of the confidence interval).
 - Per step user and system time are those of the node process only. The native
   typescript compiler runs in a child process; its cpu time and memory are
   sampled with `ps` (not on windows) into `compilerCpu` and `compilerMaxRss`.
+  Samples already in progress are awaited before totals are returned, but `ps`
+  cannot report compiler processes that exited between samples; these metrics
+  can therefore undercount CPU and peak RSS, especially for short-lived processes.
 - Steps and their metrics come from `--progress ndjson`. Older refs don't report
   their last step; its time shows as `after last step`.
 - Runs where the output (modules, dependencies, violations per rule) differs

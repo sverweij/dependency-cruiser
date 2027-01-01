@@ -13,21 +13,25 @@ const PROBE = pathToFileURL(join(import.meta.dirname, "probe.mjs")).href;
  * The native typescript compiler runs in a child process, which node's own
  * resource usage doesn't include => sample it with ps (not available on windows)
  */
-function sampleChildren(pParentId, pUsage) {
-  execFile("ps", ["-axo", "ppid=,pid=,rss=,time="], (pError, pOutput) => {
-    if (pError) {
-      return;
-    }
-    let lRss = 0;
-
-    for (const lLine of pOutput.split("\n")) {
-      const [lParent, lId, lChildRss, lTime] = lLine.trim().split(/\s+/);
-      if (Number(lParent) === pParentId && lTime) {
-        lRss += Number(lChildRss) * 1024;
-        pUsage.cpu.set(lId, parsePsTime(lTime));
+export function sampleChildren(pParentId, pUsage, pExecFile = execFile) {
+  return new Promise((pResolve) => {
+    pExecFile("ps", ["-axo", "ppid=,pid=,rss=,time="], (pError, pOutput) => {
+      if (pError) {
+        pResolve();
+        return;
       }
-    }
-    pUsage.maxRss = Math.max(pUsage.maxRss, lRss);
+      let lRss = 0;
+
+      for (const lLine of pOutput.split("\n")) {
+        const [lParent, lId, lChildRss, lTime] = lLine.trim().split(/\s+/);
+        if (Number(lParent) === pParentId && lTime) {
+          lRss += Number(lChildRss) * 1024;
+          pUsage.cpu.set(lId, parsePsTime(lTime));
+        }
+      }
+      pUsage.maxRss = Math.max(pUsage.maxRss, lRss);
+      pResolve();
+    });
   });
 }
 
@@ -36,10 +40,14 @@ function runProcess(pArguments, pOptions) {
     const lStart = process.hrtime.bigint();
     const lChild = spawn(process.execPath, pArguments, pOptions);
     const lUsage = { cpu: new Map(), maxRss: 0 };
-    const lSampler = setInterval(
-      () => sampleChildren(lChild.pid, lUsage),
-      SAMPLE_INTERVAL,
-    );
+    let lSampleInFlight = null;
+    const lSampler = setInterval(() => {
+      if (!lSampleInFlight) {
+        lSampleInFlight = sampleChildren(lChild.pid, lUsage).finally(() => {
+          lSampleInFlight = null;
+        });
+      }
+    }, SAMPLE_INTERVAL);
     let lStderr = "";
 
     lChild.stderr.setEncoding("utf8");
@@ -47,8 +55,9 @@ function runProcess(pArguments, pOptions) {
       lStderr += pChunk;
     });
     lChild.on("error", pReject);
-    lChild.on("close", (pCode, pSignal) => {
+    lChild.on("close", async (pCode, pSignal) => {
       clearInterval(lSampler);
+      await lSampleInFlight;
       pResolve({
         code: pCode,
         signal: pSignal,

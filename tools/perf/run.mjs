@@ -16,6 +16,7 @@ import { availableParallelism, cpus, loadavg, totalmem } from "node:os";
 import { join, resolve } from "node:path";
 import { isDeepStrictEqual, parseArgs } from "node:util";
 import { buildCorpus, hashCorpus, writeCorpus } from "./corpus/generate.mjs";
+import { validateArguments } from "./arguments.mjs";
 import { measure } from "./measure.mjs";
 import { createRandom } from "./random.mjs";
 import { summarize, toHtml, toMarkdown } from "./report.mjs";
@@ -68,15 +69,7 @@ function getArguments() {
     process.stdout.write(HELP);
     process.exit(0);
   }
-  if (!Object.hasOwn(SCENARIOS, values.scenario)) {
-    throw new Error(`Unknown scenario '${values.scenario}'`);
-  }
-  return {
-    ...values,
-    pairs: values.quick ? 3 : Number(values.pairs),
-    timeBudget: Number(values["time-budget"]) * 60_000,
-    confidence: Number(values.confidence),
-  };
+  return validateArguments(values);
 }
 
 const git = (...pArguments) =>
