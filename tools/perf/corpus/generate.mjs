@@ -236,7 +236,8 @@ function getDependencies(pIndex, pContext) {
   if (pIndex === 0 || isOrphan(pIndex)) {
     return [...lDependencies.values()];
   }
-  const lCount = Math.floor(random() * (2 * parameters.dependencies - 1));
+  const lCountSample = random() * 2 * parameters.dependencies;
+  const lCount = Math.floor(lCountSample + random());
 
   for (let lNumber = 0; lNumber < lCount; lNumber++) {
     const lTarget = pickTarget(pIndex, random);

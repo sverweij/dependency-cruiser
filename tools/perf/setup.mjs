@@ -56,7 +56,11 @@ function installDependencies(pSideDirectory, pPerfDirectory) {
         "--no-fund",
         `typescript@${TYPESCRIPT_VERSION}`,
       ],
-      { cwd: lDirectory, stdio: ["ignore", "ignore", "inherit"] },
+      {
+        cwd: lDirectory,
+        stdio: ["ignore", "ignore", "inherit"],
+        shell: process.platform === "win32",
+      },
     );
     writeFileSync(lDone, "");
   }

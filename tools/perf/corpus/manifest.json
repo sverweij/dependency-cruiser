@@ -1,44 +1,44 @@
 {
   "cycle-stress": {
-    "hash": "62c2250bbb1959bcde851628f8f9f88975437f3ae9ad18a5b624f48fadffde15",
+    "hash": "547e9fa0183a5c6d4a27bd03dbdad4708cff285c0b48de890373e1f0f8f11bdf",
     "modules": 4025,
-    "dependencies": 18226,
+    "dependencies": 21973,
     "known": 100,
     "violations": {
       "controllers-must-log": 16,
-      "folder-not-to-more-unstable": 207,
-      "no-circular": 3001,
+      "folder-not-to-more-unstable": 220,
+      "no-circular": 3732,
       "no-deprecated-core": 7,
       "no-legacy-reachable-from-main": 4,
       "no-non-package-json": 5,
-      "no-orphans": 35,
-      "no-runtime-circular": 977,
-      "not-reachable-from-main": 15,
-      "not-to-more-unstable": 1006,
+      "no-orphans": 34,
+      "no-runtime-circular": 997,
+      "not-reachable-from-main": 10,
+      "not-to-more-unstable": 1258,
       "not-to-unresolvable": 18,
       "not-too-many-dependents": 1,
       "shared-should-be-used": 2
     }
   },
   "main": {
-    "hash": "5bdf73a2b2c3cf4b0eeb4d6e55f509362fadbf6327e0a88d80a25019eaadca52",
+    "hash": "8785cb9aac622d069360847baccfea56681be58229afbb85e5e1843e7f195075",
     "modules": 17025,
-    "dependencies": 86141,
+    "dependencies": 100675,
     "known": 100,
     "violations": {
       "controllers-must-log": 71,
-      "folder-not-to-more-unstable": 392,
-      "no-circular": 570,
+      "folder-not-to-more-unstable": 374,
+      "no-circular": 602,
       "no-deprecated-core": 32,
-      "no-legacy-reachable-from-main": 4,
+      "no-legacy-reachable-from-main": 7,
       "no-non-package-json": 23,
-      "no-orphans": 189,
-      "no-runtime-circular": 350,
+      "no-orphans": 173,
+      "no-runtime-circular": 388,
       "not-reachable-from-main": 9,
-      "not-to-more-unstable": 1067,
-      "not-to-unresolvable": 78,
-      "not-too-many-dependents": 37,
-      "shared-should-be-used": 1
+      "not-to-more-unstable": 1336,
+      "not-to-unresolvable": 77,
+      "not-too-many-dependents": 136,
+      "shared-should-be-used": 2
     }
   }
 }
