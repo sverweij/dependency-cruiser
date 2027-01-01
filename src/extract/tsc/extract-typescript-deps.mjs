@@ -113,7 +113,8 @@ function extractImports(pAST, pDetectImportsInAmbientModules) {
     .filter(
       (pStatement) =>
         pStatement.kind === typescript.SyntaxKind.ImportDeclaration &&
-        pStatement.moduleSpecifier,
+        pStatement.moduleSpecifier &&
+        typeof pStatement.moduleSpecifier.text === "string",
     )
     .map((pStatement) => ({
       module: pStatement.moduleSpecifier.text,
@@ -137,7 +138,8 @@ function extractExports(pAST, pDetectImportsInAmbientModules) {
     .filter(
       (pStatement) =>
         pStatement.kind === typescript.SyntaxKind.ExportDeclaration &&
-        pStatement.moduleSpecifier,
+        pStatement.moduleSpecifier &&
+        typeof pStatement.moduleSpecifier.text === "string",
     )
     .map((pStatement) => ({
       module: pStatement.moduleSpecifier.text,
