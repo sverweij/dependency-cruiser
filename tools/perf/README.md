@@ -91,7 +91,7 @@ After changing the generator, rules or parameters, run for each scenario:
 node --run=perf -- --scenario <name> --update-corpus
 ```
 
-- `main`: 17k modules, 86k dependencies, many small cycle clusters
+- `main`: 17k modules, 100k dependencies, many small cycle clusters
 - `cycle-stress`: 4k modules with cycle clusters of 300 modules
 
 ## Not (yet) covered
