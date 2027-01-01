@@ -3,7 +3,7 @@
  * the same (native) typescript compiler and only their own sources & lock file.
  */
 import { execFileSync } from "node:child_process";
-import { createHash } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import {
   cpSync,
   existsSync,
@@ -76,12 +76,12 @@ function assertNativeTypeScript(pSideDirectory) {
   );
 }
 
-function isRunning(pProcessId) {
-  try {
-    process.kill(pProcessId, 0);
-    return true;
-  } catch (pError) {
-    return pError.code === "EPERM";
+let lInterrupt = null;
+
+/** Throws after an interrupted phase has finished using shared files. */
+export function assertNotInterrupted() {
+  if (lInterrupt) {
+    throw new Error(`Performance run interrupted by ${lInterrupt}`);
   }
 }
 
@@ -89,26 +89,44 @@ function isRunning(pProcessId) {
  * Runs share installs and corpora, so only one can be active at a time.
  *
  * @param {string} pPerfDirectory
- * @throws {Error} when another run is active
+ * @throws {Error} when a lock already exists
  */
 export function acquireLock(pPerfDirectory) {
   const lLock = join(pPerfDirectory, "lock");
+  const lToken = `${process.pid} ${randomUUID()}`;
 
   mkdirSync(pPerfDirectory, { recursive: true });
   try {
-    writeFileSync(lLock, String(process.pid), { flag: "wx" });
-  } catch {
-    const lOwner = Number(readFileSync(lLock, "utf8"));
-
-    if (lOwner > 0 && isRunning(lOwner)) {
-      throw new Error(
-        `Another performance run is active (process ${lOwner}). Wait for it to finish, or remove ${lLock} if that's not a performance run.`,
-      );
+    writeFileSync(lLock, lToken, { flag: "wx" });
+  } catch (pError) {
+    if (pError.code !== "EEXIST") {
+      throw pError;
     }
-    // left behind by an interrupted run
-    writeFileSync(lLock, String(process.pid));
+    throw new Error(
+      `A performance lock exists at ${lLock}. If no performance run is active, remove it manually and retry.`,
+    );
   }
-  process.on("exit", () => rmSync(lLock, { force: true }));
+  process.on("exit", () => {
+    try {
+      if (readFileSync(lLock, "utf8") === lToken) {
+        rmSync(lLock);
+      }
+    } catch (pError) {
+      if (pError.code !== "ENOENT") {
+        throw pError;
+      }
+    }
+  });
+  for (const [lSignal, lCode] of [
+    ["SIGINT", 130],
+    ["SIGTERM", 143],
+    ...(process.platform === "win32" ? [] : [["SIGHUP", 129]]),
+  ]) {
+    process.on(lSignal, () => {
+      lInterrupt ??= lSignal;
+      process.exitCode = lCode;
+    });
+  }
 }
 
 /**

@@ -12,7 +12,11 @@ node --run=perf -- --help
 
 The ref must be v18.8.0 or later: older versions don't support the native
 typescript compiler the scenarios use. Only one run at a time: runs share
-`.perf/`.
+`.perf/`. A lock prevents concurrent runs, including when its owner cannot be
+identified. After an interrupted run, SIGINT, SIGTERM and SIGHUP wait for the
+current operation to finish before releasing the lock. After an uncatchable
+termination or crash, verify no performance run is active, then remove
+`.perf/lock` manually. Never remove the lock while a run is active.
 
 `--scenario` must name a scenario from the list below; `--pairs` must be a
 positive integer; `--time-budget` must be finite and positive; and

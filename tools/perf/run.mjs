@@ -14,6 +14,7 @@ import {
 } from "node:fs";
 import { availableParallelism, cpus, loadavg, totalmem } from "node:os";
 import { join, resolve } from "node:path";
+import { setImmediate as yieldToSignals } from "node:timers/promises";
 import { isDeepStrictEqual, parseArgs } from "node:util";
 import { buildCorpus, hashCorpus, writeCorpus } from "./corpus/generate.mjs";
 import { validateArguments } from "./arguments.mjs";
@@ -24,6 +25,7 @@ import { DEFAULT_SCENARIO, SCENARIOS } from "./scenarios.mjs";
 import {
   acquireLock,
   assertComparableRef,
+  assertNotInterrupted,
   prepareSide,
   TYPESCRIPT_VERSION,
 } from "./setup.mjs";
@@ -77,6 +79,11 @@ const git = (...pArguments) =>
 
 const log = (pMessage) => process.stderr.write(`${pMessage}\n`);
 
+async function checkInterruption() {
+  await yieldToSignals();
+  assertNotInterrupted();
+}
+
 const readManifest = () =>
   existsSync(MANIFEST) ? JSON.parse(readFileSync(MANIFEST, "utf8")) : {};
 
@@ -123,6 +130,7 @@ async function updateCorpus(pName, pCorpus, pInstall) {
     ],
     { cwd: pCorpus.directory, stdio: ["ignore", "ignore", "inherit"] },
   );
+  await checkInterruption();
   const lViolations = JSON.parse(readFileSync(lAll, "utf8"));
   const lStride = Math.max(1, Math.floor(lViolations.length / BASELINE_SIZE));
   const lBaseline = `${JSON.stringify(
@@ -140,6 +148,7 @@ async function updateCorpus(pName, pCorpus, pInstall) {
     corpus: pCorpus.directory,
     scenario: SCENARIOS[pName],
   });
+  assertNotInterrupted();
   writeFileSync(
     MANIFEST,
     `${JSON.stringify({ ...readManifest(), [pName]: { hash: pCorpus.hash, ...invariants } }, null, 2)}\n`,
@@ -189,12 +198,15 @@ async function collect(pOptions, pInstalls, pCorpus, pResultDirectory) {
   const lRandom = createRandom(lStart);
   const lState = {};
   const lSamples = [];
-  const run = (pSide) =>
-    measure({
+  const run = async (pSide) => {
+    const lResult = await measure({
       install: pInstalls[pSide],
       corpus: pCorpus.directory,
       scenario: lScenario,
     });
+    assertNotInterrupted();
+    return lResult;
+  };
 
   log("Warming up");
   // fail on unexpected output before spending the time on measuring
@@ -262,6 +274,7 @@ async function main() {
     assertComparableRef(lReference, ROOT);
   }
   acquireLock(PERF_DIRECTORY);
+  await checkInterruption();
   log("Preparing installs");
   const lInstalls = {
     candidate: prepareSide({
@@ -271,11 +284,14 @@ async function main() {
       perfDirectory: PERF_DIRECTORY,
     }),
   };
+  await checkInterruption();
   log(`Generating the '${lOptions.scenario}' corpus`);
   const lCorpus = getCorpus(lOptions.scenario, lOptions["update-corpus"]);
+  await checkInterruption();
 
   if (lOptions["update-corpus"]) {
     await updateCorpus(lOptions.scenario, lCorpus, lInstalls.candidate);
+    assertNotInterrupted();
     return 0;
   }
   lInstalls.reference = prepareSide({
@@ -284,6 +300,7 @@ async function main() {
     root: ROOT,
     perfDirectory: PERF_DIRECTORY,
   });
+  await checkInterruption();
   if (lOptions["setup-only"]) {
     return 0;
   }
@@ -332,5 +349,5 @@ try {
   process.exitCode = await main();
 } catch (pError) {
   process.stderr.write(`\nERROR: ${pError.message}\n`);
-  process.exitCode = EXIT_CODES.inconclusive;
+  process.exitCode ||= EXIT_CODES.inconclusive;
 }
