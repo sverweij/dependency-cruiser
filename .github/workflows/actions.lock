@@ -14,7 +14,7 @@ workflows:
         - 'actions/checkout@v7.0.1'
         - 'actions/setup-node@v7.2.0'
     '.github/workflows/semantic-pr-title.yml':
-        - 'amannn/action-semantic-pull-request@v6.1.4'
+        - 'amannn/action-semantic-pull-request@v6.1.5'
     '.github/workflows/stale.yml':
         - 'actions/stale@v11.0.0'
 dependencies:
@@ -38,9 +38,9 @@ dependencies:
         commit: 'sha1-4391f3da665fdf50b6810c1a66712fb9ba21aa93'
         owner_id: 44036562
         repo_id: 200437066
-    'amannn/action-semantic-pull-request@v6.1.4':
-        ref: 'v6.1.4'
-        commit: 'sha1-66e72920af32222769c386d81f89656ebcb6d6d5'
+    'amannn/action-semantic-pull-request@v6.1.5':
+        ref: 'v6.1.5'
+        commit: 'sha1-b0fd9c20aede61f407aa35cbbc880859a51ceac5'
         owner_id: 4038316
         repo_id: 220418983
     'github/codeql-action@v4.39.7':
