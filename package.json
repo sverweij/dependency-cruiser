@@ -228,8 +228,8 @@
     "acorn-loose": "8.5.2",
     "acorn-walk": "8.3.5",
     "commander": "15.1.0",
-    "enhanced-resolve": "5.27.3",
-    "ignore": "7.0.18",
+    "enhanced-resolve": "5.28.0",
+    "ignore": "7.0.19",
     "interpret": "3.1.1",
     "is-installed-globally": "1.0.1",
     "json5": "2.2.3",
@@ -249,8 +249,8 @@
     "@swc/core": "1.16.32",
     "@types/node": "^26.6.11",
     "@types/prompts": "2.4.9",
-    "@vue/compiler-sfc": "3.5.48",
-    "ajv": "8.20.0",
+    "@vue/compiler-sfc": "3.5.49",
+    "ajv": "8.21.0",
     "c8": "12.0.0",
     "clean-pkg-json": "2.1.0",
     "coffeescript": "2.7.1",
@@ -260,10 +260,10 @@
     "mocha": "12.0.3",
     "normalize-newline": "5.0.0",
     "npm-run-all2": "9.1.0",
-    "oxlint": "1.98.0",
+    "oxlint": "1.100.0",
     "prettier": "3.10.3",
     "proxyquire": "2.1.3",
-    "svelte": "5.63.0",
+    "svelte": "5.64.0",
     "svgo": "4.1.0",
     "symlink-dir": "^7.1.0",
     "typescript": "^6.0.3",
@@ -286,22 +286,21 @@
     }
   },
   "overrides": {
-    "baseline-browser-mapping": "^2.11.44",
+    "baseline-browser-mapping": "^2.11.46",
+    "c8": {
+      "glob": "^15.0.13",
+      "minimatch": "^11.0.33"
+    },
     "mocha": {
-      "glob": "^14.0.6",
-      "minimatch": "^11.0.9"
+      "glob": "^15.0.13",
+      "minimatch": "^11.0.33"
     },
     "svgo": {
       "css-what": "^8.1.0",
       "css-select": "^7.0.0"
     },
-    "c8": {
-      "test-exclude": {
-        "glob": "^14.0.6",
-        "minimatch": "^11.0.9"
-      },
-      "glob": "^14.0.6",
-      "minimatch": "^11.0.9"
+    "upem": {
+      "glob": "^15.0.13"
     }
   },
   "upem": {
