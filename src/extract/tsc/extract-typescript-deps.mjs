@@ -378,12 +378,12 @@ export function getJSDocImports(pTagNode) {
 
 function extractJSDocBracketImports(pJSDocTags) {
   // https://www.typescriptlang.org/docs/handbook/jsdoc-supported-types.html
+  //
+  // Not all tags keep their types in a type expression. Those in e.g. the
+  // @property tags of a @typedef, the @param tags of a @callback and in
+  // @extends and @template live elsewhere in the tag - so walk all of it.
   return pJSDocTags
-    .filter(
-      (pTag) =>
-        pTag.tagName.text !== "import" &&
-        pTag.typeExpression?.kind === typescript.SyntaxKind.FirstJSDocNode,
-    )
+    .filter((pTag) => pTag.tagName.text !== "import")
     .flatMap((pTag) => getJSDocImports(pTag))
     .map((pImportName) => ({
       module: pImportName,
