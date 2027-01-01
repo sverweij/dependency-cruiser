@@ -411,6 +411,17 @@ describe("[U] graph-utl/indexed-module-graph - getCycle (algorithm check)", () =
   it("leaves non circular dependencies alone", () => {
     deepEqual(getCycle(cycleInputGraphs.A_B, "a", "b"), []);
   });
+  it("detects a cycle when the start vertex has branches to another cycle", () => {
+    const lGraph = toModules({
+      a: ["b"],
+      b: ["c", "d"],
+      c: ["b"],
+      d: ["e"],
+      e: ["a"],
+    });
+
+    deepEqual(getCycle(lGraph, "a", "b"), ["b", "d", "e", "a"]);
+  });
   it("detects self circular (c <-> c)", () => {
     deepEqual(getCycle(cycleInputGraphs.C_C, "c", "c"), ["c"]);
   });
