@@ -14,6 +14,12 @@ export default {
         SHA1: {
           type: "string",
         },
+        ruleSetDigest: {
+          type: "string",
+        },
+        resolutionDigest: {
+          type: ["string", "null"],
+        },
         changes: {
           type: "array",
           items: {

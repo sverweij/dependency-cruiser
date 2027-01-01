@@ -1,5 +1,6 @@
 /* eslint-disable no-inline-comments */
 // @ts-check
+import { relative, resolve } from "node:path";
 import { join } from "node:path/posix";
 import {
   getFileHashSync,
@@ -10,6 +11,7 @@ import {
 } from "./helpers.mjs";
 import { bus } from "#utl/bus.mjs";
 import findAllFiles from "#utl/find-all-files.mjs";
+import pathToPosix from "#utl/path-to-posix.mjs";
 
 /**
  * @import { IModule, IRevisionChange } from "../../types/dependency-cruiser.mjs"
@@ -57,6 +59,38 @@ function diffCachedModuleAgainstFileSet(
 }
 
 /**
+ * Excludes files inside the configured cache folder so cache files (such as
+ * `cache.json`) inside an un-gitignored workspace never self-invalidate.
+ *
+ * @param {string} pBaseDirectory
+ * @param {string | undefined} pCacheFolder
+ * @returns {(pFilePath: string) => boolean}
+ */
+function cacheFolderFilter(pBaseDirectory, pCacheFolder) {
+  if (!pCacheFolder) {
+    return () => true;
+  }
+  const lRelativeCacheFolder = pathToPosix(
+    relative(resolve(pBaseDirectory), resolve(pBaseDirectory, pCacheFolder)),
+  );
+  if (
+    !lRelativeCacheFolder ||
+    lRelativeCacheFolder === ".." ||
+    lRelativeCacheFolder.startsWith("../")
+  ) {
+    return () => true;
+  }
+  const lPrefix = `${lRelativeCacheFolder}/`;
+  return (pFilePath) => {
+    const lNormalizedPath = pathToPosix(pFilePath);
+    return (
+      lNormalizedPath !== lRelativeCacheFolder &&
+      !lNormalizedPath.startsWith(lPrefix)
+    );
+  };
+}
+
+/**
   We can run into these scenarios:
   - there is no cache yet:
     modules will === []; all files will be marked as 'added'
@@ -76,6 +110,7 @@ function diffCachedModuleAgainstFileSet(
  * @param {string} pOptions.baseDir
  * @param {IStrictExcludeType} pOptions.exclude
  * @param {IStrictIncludeOnlyType=} pOptions.includeOnly
+ * @param {string=} pOptions.cacheFolder
  * @returns {IRevisionChange[]}
  */
 export default function findContentChanges(
@@ -84,10 +119,16 @@ export default function findContentChanges(
   pOptions,
 ) {
   bus.debug("cache: content: get revision data");
+  const lExcludeFilter = excludeFilter(pOptions.exclude);
+  const lCacheFolderFilter = cacheFolderFilter(
+    pOptions.baseDir,
+    pOptions.cacheFolder,
+  );
   const lFileSet = new Set(
     findAllFiles(pDirectory, {
       baseDir: pOptions.baseDir,
-      excludeFilterFn: excludeFilter(pOptions.exclude),
+      excludeFilterFn: (pFilePath) =>
+        lExcludeFilter(pFilePath) && lCacheFolderFilter(pFilePath),
       includeOnlyFilterFn: includeOnlyFilter(pOptions.includeOnly),
     }).filter(hasInterestingExtension(pOptions.extensions)),
   );

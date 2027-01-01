@@ -36,6 +36,16 @@ export interface IRevisionData {
   cacheFormatVersion?: number;
   SHA1: string;
   changes: IRevisionChange[];
+  /**
+   * Digest of the rule set and rules file content used by the content cache
+   * strategy to detect rule changes.
+   */
+  ruleSetDigest?: string;
+  /**
+   * Digest of module-resolution inputs (package.json, tsconfig/jsconfig,
+   * lockfiles, resolve/transpile options) used by the content cache strategy.
+   */
+  resolutionDigest?: string | null;
 }
 
 export interface ICruiseResult {

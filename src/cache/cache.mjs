@@ -1,6 +1,7 @@
 // @ts-check
+import { createHash } from "node:crypto";
 import { readFile, mkdir, writeFile } from "node:fs/promises";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import {
   brotliCompressSync,
   brotliDecompressSync,
@@ -9,11 +10,23 @@ import {
 import { optionsAreCompatible } from "./options-compatible.mjs";
 import MetadataStrategy from "./metadata-strategy.mjs";
 import ContentStrategy from "./content-strategy.mjs";
-import { scannableExtensions } from "#extract/transpile/meta.mjs";
+import {
+  clearHashesCache,
+  getFileHashSync,
+  moduleIsInterestingForDiff,
+} from "./helpers.mjs";
+import {
+  computeResolutionDigest,
+  createIncrementalExtractionContext,
+} from "./incremental-extraction.mjs";
+import {
+  EXTENSION2AVAILABLE,
+  scannableExtensions,
+} from "#extract/transpile/meta.mjs";
 import { bus } from "#utl/bus.mjs";
 
 /**
- * @import { IRevisionData, ICruiseResult } from "../../types/dependency-cruiser.mjs";
+ * @import { ICruiseResult, IResolveOptions, IRevisionChange, IRevisionData, ITranspileOptions } from "../../types/dependency-cruiser.mjs";
  * @import { IStrictCruiseOptions } from "../../types/strict-options.mjs";
  * @import { cacheStrategyType } from "../../types/cache-options.mjs";
  */
@@ -34,6 +47,80 @@ const EMPTY_CACHE = {
 
 // see ./cache-rationales.md#cache-format-versioning for rationale & bump instructions
 const CACHE_FORMAT_VERSION = 18.5;
+
+/**
+ * @param {IStrictCruiseOptions} pCruiseOptions
+ * @returns {string}
+ */
+function computeRuleSetDigest(pCruiseOptions) {
+  const lHash = createHash("sha256");
+  if (pCruiseOptions.rulesFile) {
+    lHash.update(pCruiseOptions.rulesFile);
+    lHash.update("\0");
+    lHash.update(
+      getFileHashSync(
+        resolve(pCruiseOptions.baseDir || ".", pCruiseOptions.rulesFile),
+      ),
+    );
+  }
+  if (pCruiseOptions.ruleSet) {
+    lHash.update("\n");
+    lHash.update(JSON.stringify(pCruiseOptions.ruleSet));
+  }
+  return lHash.digest("base64");
+}
+
+/**
+ * @param {IStrictCruiseOptions} pCruiseOptions
+ * @param {IStrictCruiseOptions=} pCachedOptions
+ * @returns {boolean}
+ */
+function hasScrubbedDependencies(pCruiseOptions, pCachedOptions) {
+  return Boolean(
+    pCruiseOptions.focus ||
+    pCachedOptions?.focus ||
+    Object.hasOwn(pCruiseOptions.exclude ?? {}, "dynamic") ||
+    Object.hasOwn(pCachedOptions?.exclude ?? {}, "dynamic"),
+  );
+}
+
+/**
+ * @param {IStrictCruiseOptions} pCruiseOptions
+ * @param {IResolveOptions=} pResolveOptions
+ * @returns {string[]}
+ */
+function collectStemExtensions(pCruiseOptions, pResolveOptions) {
+  return [
+    ...EXTENSION2AVAILABLE.keys(),
+    ".json",
+    ...(pCruiseOptions.extraExtensionsToScan ?? []),
+    ...(pCruiseOptions.enhancedResolveOptions?.extensions ?? []),
+    ...(pResolveOptions?.extensions ?? []),
+  ];
+}
+
+/**
+ * Filters out pre-existing out-of-scope files already recorded as `added` in
+ * the previous cache's `revisionData.changes`, keeping only files truly added
+ * since the cached run.
+ *
+ * @param {IRevisionChange[]=} pCurrentChanges
+ * @param {IRevisionChange[]=} pCachedChanges
+ * @returns {IRevisionChange[]}
+ */
+function getNewlyAddedRevisionChanges(
+  pCurrentChanges = [],
+  pCachedChanges = [],
+) {
+  const lPriorAdded = new Set(
+    pCachedChanges
+      .filter((pChange) => pChange.type === "added")
+      .map((pChange) => pChange.name),
+  );
+  return pCurrentChanges.filter(
+    (pChange) => pChange.type === "added" && !lPriorAdded.has(pChange.name),
+  );
+}
 
 export default class Cache {
   /** @type {(IRevisionData | null)=} */
@@ -68,9 +155,19 @@ export default class Cache {
    * @param {IStrictCruiseOptions} pCruiseOptions
    * @param {ICruiseResult} pCachedCruiseResult
    * @param {IRevisionData=} pRevisionData
+   * @param {ITranspileOptions=} pTranspileOptions
+   * @param {IResolveOptions=} pResolveOptions
    * @returns {Promise<boolean>}
    */
-  async canServeFromCache(pCruiseOptions, pCachedCruiseResult, pRevisionData) {
+  async canServeFromCache(
+    pCruiseOptions,
+    pCachedCruiseResult,
+    pRevisionData,
+    pTranspileOptions,
+    pResolveOptions,
+  ) {
+    clearHashesCache();
+    const lIsContentStrategy = pCruiseOptions.cache?.strategy === "content";
     this.#revisionData =
       pRevisionData ??
       (await this.#cacheStrategy.getRevisionData(
@@ -79,14 +176,36 @@ export default class Cache {
         pCruiseOptions,
         {
           extensions: new Set(
-            scannableExtensions.concat(pCruiseOptions.extraExtensionsToScan),
+            scannableExtensions.concat(
+              pCruiseOptions.extraExtensionsToScan,
+              lIsContentStrategy ? [".json"] : [],
+            ),
           ),
         },
       ));
     this.#revisionData.cacheFormatVersion = CACHE_FORMAT_VERSION;
+
+    let lContentDigestsCompatible = true;
+    if (lIsContentStrategy) {
+      this.#revisionData.ruleSetDigest = computeRuleSetDigest(pCruiseOptions);
+      this.#revisionData.resolutionDigest = computeResolutionDigest(
+        pCruiseOptions.baseDir || ".",
+        pCruiseOptions,
+        pTranspileOptions,
+        pResolveOptions,
+      );
+      lContentDigestsCompatible =
+        this.#revisionData.resolutionDigest !== null &&
+        pCachedCruiseResult.revisionData?.resolutionDigest ===
+          this.#revisionData.resolutionDigest &&
+        pCachedCruiseResult.revisionData?.ruleSetDigest ===
+          this.#revisionData.ruleSetDigest;
+    }
+
     bus.debug("cache: compare");
     return (
       this.cacheFormatVersionCompatible(pCachedCruiseResult) &&
+      lContentDigestsCompatible &&
       this.#cacheStrategy.revisionDataEqual(
         pCachedCruiseResult.revisionData,
         this.#revisionData,
@@ -95,6 +214,79 @@ export default class Cache {
         pCachedCruiseResult.summary.optionsUsed,
         pCruiseOptions,
       )
+    );
+  }
+
+  /**
+   * Builds an incremental extraction context when using the content cache
+   * strategy and the previous cache is structurally and resolution-compatible.
+   * Returns `null` when a full extraction is required.
+   *
+   * @param {IStrictCruiseOptions} pCruiseOptions
+   * @param {ICruiseResult} pCachedCruiseResult
+   * @param {ITranspileOptions=} pTranspileOptions
+   * @param {IResolveOptions=} pResolveOptions
+   * @returns {ReturnType<typeof createIncrementalExtractionContext> | null}
+   */
+  // eslint-disable-next-line complexity
+  getIncrementalExtractionContext(
+    pCruiseOptions,
+    pCachedCruiseResult,
+    pTranspileOptions,
+    pResolveOptions,
+  ) {
+    if (
+      pCruiseOptions.cache?.strategy !== "content" ||
+      pCruiseOptions.maxDepth > 0 ||
+      hasScrubbedDependencies(
+        pCruiseOptions,
+        pCachedCruiseResult.summary?.optionsUsed,
+      ) ||
+      !this.cacheFormatVersionCompatible(pCachedCruiseResult) ||
+      !optionsAreCompatible(
+        pCachedCruiseResult.summary.optionsUsed,
+        pCruiseOptions,
+      ) ||
+      !Array.isArray(pCachedCruiseResult.modules) ||
+      pCachedCruiseResult.modules.length === 0
+    ) {
+      return null;
+    }
+    const lBaseDir = pCruiseOptions.baseDir || ".";
+    const lResolutionDigest =
+      this.#revisionData?.resolutionDigest ??
+      computeResolutionDigest(
+        lBaseDir,
+        pCruiseOptions,
+        pTranspileOptions,
+        pResolveOptions,
+      );
+    if (
+      !lResolutionDigest ||
+      pCachedCruiseResult.revisionData?.resolutionDigest !== lResolutionDigest
+    ) {
+      return null;
+    }
+    const lCachedModulesBySource = new Map();
+    for (const lModule of pCachedCruiseResult.modules) {
+      if (
+        moduleIsInterestingForDiff(lModule) &&
+        typeof lModule.checksum === "string"
+      ) {
+        lCachedModulesBySource.set(lModule.source, lModule);
+      }
+    }
+    if (lCachedModulesBySource.size === 0) {
+      return null;
+    }
+    return createIncrementalExtractionContext(
+      lBaseDir,
+      lCachedModulesBySource,
+      getNewlyAddedRevisionChanges(
+        this.#revisionData?.changes,
+        pCachedCruiseResult.revisionData?.changes,
+      ),
+      collectStemExtensions(pCruiseOptions, pResolveOptions),
     );
   }
 

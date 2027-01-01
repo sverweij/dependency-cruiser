@@ -27,6 +27,7 @@ export default async function cruise(
     pFileAndDirectoryArray,
   );
   let lCache = null;
+  let lCachedResults = null;
 
   if (lCruiseOptions.cache) {
     bus.summary(
@@ -39,9 +40,17 @@ export default async function cruise(
       lCruiseOptions.cache.strategy,
       lCruiseOptions.cache.compress,
     );
-    const lCachedResults = await lCache.read(lCruiseOptions.cache.folder);
+    lCachedResults = await lCache.read(lCruiseOptions.cache.folder);
 
-    if (await lCache.canServeFromCache(lCruiseOptions, lCachedResults)) {
+    if (
+      await lCache.canServeFromCache(
+        lCruiseOptions,
+        lCachedResults,
+        undefined,
+        pTranspileOptions,
+        pResolveOptions,
+      )
+    ) {
       bus.summary("report: from cache", c(8));
       return await reportWrap(lCachedResults, lCruiseOptions);
     }
@@ -83,12 +92,23 @@ export default async function cruise(
     lCruiseOptions,
   );
 
+  const lIncrementalCache =
+    lCache && lCachedResults
+      ? lCache.getIncrementalExtractionContext(
+          lCruiseOptions,
+          lCachedResults,
+          pTranspileOptions,
+          pResolveOptions,
+        )
+      : null;
+
   bus.summary("extract", c(6));
   const lExtractionResult = extract(
     lNormalizedFileAndDirectoryArray,
     lCruiseOptions,
     lNormalizedResolveOptions,
     pTranspileOptions,
+    lIncrementalCache,
   );
 
   bus.summary("analyze", c(7));

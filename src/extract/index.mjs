@@ -17,27 +17,35 @@ function extractRecursive(
   pDepth,
   pResolveOptions,
   pTranspileOptions,
+  pIncrementalCache,
+  pDirtySources,
 ) {
   pVisited.add(pFileName);
-  const lDependencies =
-    pCruiseOptions.maxDepth <= 0 || pDepth < pCruiseOptions.maxDepth
-      ? extractDependencies(
-          pFileName,
-          pCruiseOptions,
-          pResolveOptions,
-          pTranspileOptions,
-        )
-      : [];
+  const lWithinMaxDepth =
+    pCruiseOptions.maxDepth <= 0 || pDepth < pCruiseOptions.maxDepth;
+  const lReusedModule =
+    lWithinMaxDepth && pIncrementalCache && !pDirtySources.has(pFileName)
+      ? pIncrementalCache.getReusableModule(pFileName, pCruiseOptions)
+      : null;
+  let lDependencies = [];
+  if (lReusedModule) {
+    lDependencies = lReusedModule.dependencies;
+  } else if (lWithinMaxDepth) {
+    lDependencies = extractDependencies(
+      pFileName,
+      pCruiseOptions,
+      pResolveOptions,
+      pTranspileOptions,
+    );
+  }
   const lReturnValue = [
     {
       source: pFileName,
       ...(pCruiseOptions.experimentalStats
         ? {
-            experimentalStats: extractStats(
-              pFileName,
-              pCruiseOptions,
-              pTranspileOptions,
-            ),
+            experimentalStats:
+              lReusedModule?.experimentalStats ??
+              extractStats(pFileName, pCruiseOptions, pTranspileOptions),
           }
         : {}),
       dependencies: lDependencies,
@@ -55,6 +63,8 @@ function extractRecursive(
           pDepth + 1,
           pResolveOptions,
           pTranspileOptions,
+          pIncrementalCache,
+          pDirtySources,
         ),
       );
     }
@@ -67,6 +77,7 @@ function extractFileDirectoryArray(
   pCruiseOptions,
   pResolveOptions,
   pTranspileOptions,
+  pIncrementalCache,
 ) {
   const lVisited = new Set();
 
@@ -75,6 +86,9 @@ function extractFileDirectoryArray(
     pFileDirectoryArray,
     pCruiseOptions,
   );
+  const lDirtySources = pIncrementalCache
+    ? pIncrementalCache.getDirtySources(lInitialSources)
+    : null;
 
   bus.debug("extract: visit dependencies");
   const lResult = [];
@@ -88,6 +102,8 @@ function extractFileDirectoryArray(
           0,
           pResolveOptions,
           pTranspileOptions,
+          pIncrementalCache,
+          lDirtySources,
         ),
       );
     }
@@ -147,6 +163,10 @@ function removeExcludedDynamicDependencies(pModule, pExclude) {
  * @param {IStrictCruiseOptions} pCruiseOptions
  * @param {IResolveOptions} pResolveOptions
  * @param {ITranspileOptions} pTranspileOptions
+ * @param {{
+ *   getDirtySources: (pInitialSources: string[]) => Set<string>,
+ *   getReusableModule: (pFileName: string, pCruiseOptions: IStrictCruiseOptions) => ({ dependencies: IDependency[], experimentalStats?: any } | null)
+ * } | null=} pIncrementalCache
  * @returns {Partial<IModule[]>}
  */
 export default function extract(
@@ -154,6 +174,7 @@ export default function extract(
   pCruiseOptions,
   pResolveOptions,
   pTranspileOptions,
+  pIncrementalCache = null,
 ) {
   clearCaches();
 
@@ -162,6 +183,7 @@ export default function extract(
     pCruiseOptions,
     pResolveOptions,
     pTranspileOptions,
+    pIncrementalCache,
   );
   const lReturnValue = completeModules(lExtracted).map((pModule) =>
     removeExcludedDynamicDependencies(pModule, pCruiseOptions.exclude),
