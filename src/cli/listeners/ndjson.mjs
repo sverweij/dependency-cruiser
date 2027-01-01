@@ -22,6 +22,8 @@ function formatPerfLine({
   heapUsed,
   heapTotal,
   external,
+  arrayBuffers,
+  maxRss,
 }) {
   return (
     JSON.stringify({
@@ -38,6 +40,8 @@ function formatPerfLine({
       heapUsed,
       heapTotal,
       external,
+      arrayBuffers,
+      maxRss,
     }) + EOL
   );
 }
@@ -48,7 +52,8 @@ function getProgressLine(pMessage, pState, pLevel, pMaxLevel) {
   if (pLevel <= pMaxLevel) {
     const lTime = process.uptime();
     const { user, system } = process.cpuUsage();
-    const { rss, heapTotal, heapUsed, external } = process.memoryUsage();
+    const { rss, heapTotal, heapUsed, external, arrayBuffers } =
+      process.memoryUsage();
     const lStats = {
       runStartTime: pState.runStartTime,
       runId: pState.runId,
@@ -63,6 +68,9 @@ function getProgressLine(pMessage, pState, pLevel, pMaxLevel) {
       heapUsed,
       heapTotal,
       external,
+      arrayBuffers,
+      // resourceUsage reports kilobytes
+      maxRss: process.resourceUsage().maxRSS * 1024,
     };
 
     pState.previousMessage = pMessage;
@@ -97,9 +105,18 @@ export default function setUpNDJSONListener(
     previousSystemUsage: 0,
   };
 
-  pEventEmitter.on("progress", getProgressWriter(pStream, lState, pMaxLevel));
+  const writeProgress = getProgressWriter(pStream, lState, pMaxLevel);
+  let lEnded = false;
+
+  pEventEmitter.on("progress", writeProgress);
 
   pEventEmitter.on("end", () => {
-    pStream.end();
+    // 'end' can be emitted more than once
+    if (!lEnded) {
+      lEnded = true;
+      // a line reports on the step before it, so this writes the last step
+      writeProgress("end: really done");
+      pStream.end();
+    }
   });
 }

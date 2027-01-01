@@ -1,0 +1,44 @@
+{
+  "cycle-stress": {
+    "hash": "547e9fa0183a5c6d4a27bd03dbdad4708cff285c0b48de890373e1f0f8f11bdf",
+    "modules": 4025,
+    "dependencies": 21973,
+    "known": 100,
+    "violations": {
+      "controllers-must-log": 16,
+      "folder-not-to-more-unstable": 220,
+      "no-circular": 3732,
+      "no-deprecated-core": 7,
+      "no-legacy-reachable-from-main": 4,
+      "no-non-package-json": 5,
+      "no-orphans": 34,
+      "no-runtime-circular": 997,
+      "not-reachable-from-main": 10,
+      "not-to-more-unstable": 1258,
+      "not-to-unresolvable": 18,
+      "not-too-many-dependents": 1,
+      "shared-should-be-used": 2
+    }
+  },
+  "main": {
+    "hash": "8785cb9aac622d069360847baccfea56681be58229afbb85e5e1843e7f195075",
+    "modules": 17025,
+    "dependencies": 100675,
+    "known": 100,
+    "violations": {
+      "controllers-must-log": 71,
+      "folder-not-to-more-unstable": 374,
+      "no-circular": 602,
+      "no-deprecated-core": 32,
+      "no-legacy-reachable-from-main": 7,
+      "no-non-package-json": 23,
+      "no-orphans": 173,
+      "no-runtime-circular": 388,
+      "not-reachable-from-main": 9,
+      "not-to-more-unstable": 1336,
+      "not-to-unresolvable": 77,
+      "not-too-many-dependents": 136,
+      "shared-should-be-used": 2
+    }
+  }
+}

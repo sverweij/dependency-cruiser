@@ -1,0 +1,7043 @@
+[
+  {
+    "type": "module",
+    "from": "src/pkg00/f05/m291Controller.ts",
+    "to": "src/pkg00/f05/m291Controller.ts",
+    "rule": {
+      "severity": "warn",
+      "name": "controllers-must-log"
+    }
+  },
+  {
+    "type": "module",
+    "from": "src/pkg03/f18/m3916.tsx",
+    "to": "src/pkg03/f18/m3916.tsx",
+    "rule": {
+      "severity": "warn",
+      "name": "no-orphans"
+    }
+  },
+  {
+    "type": "cycle",
+    "from": "src/pkg01/f04/m1206.ts",
+    "to": "src/pkg01/f03/m1199.ts",
+    "unresolvedTo": "../f03/m1199",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "warn",
+      "name": "no-runtime-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/pkg01/f03/m1199.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f03/m1152.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f02/m1149.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f02/m1146.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f02/m1145.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f08/m1444.cjs",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f06/m1326.ts",
+        "dependencyTypes": ["local", "require"]
+      },
+      {
+        "name": "src/pkg01/f05/m1285.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f04/m1223.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f04/m1222.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f04/m1210.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f04/m1209.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f04/m1208.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f04/m1207.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f04/m1206.ts",
+        "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/pkg01/f05/m1253.ts",
+    "to": "src/pkg01/f03/m1169.ts",
+    "unresolvedTo": "../f03/m1169",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "warn",
+      "name": "no-runtime-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/pkg01/f03/m1169.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f03/m1150.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f02/m1149.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f02/m1146.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f02/m1145.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f08/m1444.cjs",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f06/m1326.ts",
+        "dependencyTypes": ["local", "require"]
+      },
+      {
+        "name": "src/pkg01/f05/m1285.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f05/m1269.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f05/m1268.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f05/m1253.ts",
+        "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/pkg01/f05/m1268.ts",
+    "to": "src/pkg01/f04/m1219.ts",
+    "unresolvedTo": "../f04/m1219",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "warn",
+      "name": "no-runtime-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/pkg01/f04/m1219.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f03/m1169.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f03/m1150.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f02/m1149.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f02/m1146.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f02/m1145.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f08/m1444.cjs",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f06/m1326.ts",
+        "dependencyTypes": ["local", "require"]
+      },
+      {
+        "name": "src/pkg01/f05/m1285.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f05/m1269.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f05/m1268.ts",
+        "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/pkg01/f05/m1289.ts",
+    "to": "src/pkg01/f05/m1270.ts",
+    "unresolvedTo": "./m1270",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "warn",
+      "name": "no-runtime-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/pkg01/f05/m1270.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f04/m1222.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f03/m1176.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f03/m1175.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f03/m1165.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f03/m1156.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f03/m1155.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f03/m1154.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f03/m1153.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f02/m1147.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f02/m1146.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f02/m1145.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f08/m1444.cjs",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f06/m1326.ts",
+        "dependencyTypes": ["local", "require"]
+      },
+      {
+        "name": "src/pkg01/f06/m1325.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f06/m1324.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f06/m1323.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f05/m1297.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f05/m1296.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f05/m1295.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f05/m1294.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f05/m1293.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f05/m1292.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f05/m1291.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f05/m1290.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f05/m1289.ts",
+        "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/pkg01/f06/m1311.ts",
+    "to": "src/pkg01/f04/m1225.ts",
+    "unresolvedTo": "../f04/m1225",
+    "dependencyTypes": ["local", "dynamic-import"],
+    "rule": {
+      "severity": "warn",
+      "name": "no-runtime-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/pkg01/f04/m1225.ts",
+        "dependencyTypes": ["local", "dynamic-import"]
+      },
+      {
+        "name": "src/pkg01/f04/m1224.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f03/m1154.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f03/m1153.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f02/m1147.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f02/m1146.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f02/m1145.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f08/m1444.cjs",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f06/m1326.ts",
+        "dependencyTypes": ["local", "require"]
+      },
+      {
+        "name": "src/pkg01/f06/m1325.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f06/m1324.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f06/m1323.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f06/m1322.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f06/m1321.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f06/m1318.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f06/m1317.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f06/m1316.tsx",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f06/m1315.mjs",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f06/m1314.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f06/m1313.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f06/m1312.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f06/m1311.ts",
+        "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/pkg01/f06/m1336.ts",
+    "to": "src/pkg01/f06/m1318.ts",
+    "unresolvedTo": "./m1318",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "warn",
+      "name": "no-runtime-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/pkg01/f06/m1318.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f04/m1200.js",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f03/m1160.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f03/m1159.tsx",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f03/m1151.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f02/m1149.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f02/m1146.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f02/m1145.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f08/m1444.cjs",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f06/m1341.ts",
+        "dependencyTypes": ["local", "require"]
+      },
+      {
+        "name": "src/pkg01/f06/m1340.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f06/m1339.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f06/m1338.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f06/m1337.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f06/m1336.ts",
+        "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/pkg01/f07/m1396.ts",
+    "to": "src/pkg01/f06/m1304.ts",
+    "unresolvedTo": "../f06/m1304",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "warn",
+      "name": "no-runtime-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/pkg01/f06/m1304.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f04/m1230.tsx",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f03/m1178.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f03/m1177.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f03/m1165.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f03/m1156.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f03/m1155.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f03/m1154.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f03/m1153.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f02/m1147.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f02/m1146.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f02/m1145.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f08/m1444.cjs",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f08/m1403.ts",
+        "dependencyTypes": ["local", "require"]
+      },
+      {
+        "name": "src/pkg01/f08/m1400.js",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f07/m1399.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f07/m1398.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f07/m1397.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f07/m1396.ts",
+        "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/pkg01/f08/m1431.ts",
+    "to": "src/pkg01/f08/m1414.ts",
+    "unresolvedTo": "./m1414",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "warn",
+      "name": "no-runtime-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/pkg01/f08/m1414.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f08/m1413.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f04/m1210.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f04/m1203.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f03/m1150.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f02/m1149.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f02/m1146.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f02/m1145.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f08/m1444.cjs",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f08/m1435.ts",
+        "dependencyTypes": ["local", "require"]
+      },
+      {
+        "name": "src/pkg01/f08/m1434.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f08/m1433.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f08/m1432.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f08/m1431.ts",
+        "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/pkg02/f02/m2125.ts",
+    "to": "src/pkg02/f02/m2114.ts",
+    "unresolvedTo": "./m2114",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "warn",
+      "name": "no-runtime-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/pkg02/f02/m2114.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f02/m2113.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2092.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2091.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2090.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f07/m2389.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f05/m2296.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f04/m2228.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f02/m2146.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f02/m2128.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f02/m2127.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f02/m2126.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f02/m2125.ts",
+        "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/pkg02/f03/m2172.mjs",
+    "to": "src/pkg02/f03/m2159.tsx",
+    "unresolvedTo": "./m2159",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "warn",
+      "name": "no-runtime-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/pkg02/f03/m2159.tsx",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f02/m2118.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f02/m2117.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2097.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2096.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2095.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2094.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2093.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2092.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2091.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2090.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f07/m2389.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f05/m2296.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f04/m2228.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f03/m2174.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f03/m2173.tsx",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f03/m2172.mjs",
+        "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/pkg02/f04/m2208.ts",
+    "to": "src/pkg02/f02/m2117.ts",
+    "unresolvedTo": "../f02/m2117",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "warn",
+      "name": "no-runtime-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/pkg02/f02/m2117.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2097.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2096.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2095.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2094.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2093.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2092.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2091.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2090.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f07/m2389.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f05/m2296.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f04/m2228.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f04/m2212.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f04/m2211.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f04/m2210.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f04/m2209.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f04/m2208.ts",
+        "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/pkg02/f04/m2246.ts",
+    "to": "src/pkg02/f03/m2176.ts",
+    "unresolvedTo": "../f03/m2176",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "warn",
+      "name": "no-runtime-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/pkg02/f03/m2176.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f02/m2100.js",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2094.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2093.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2092.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2091.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2090.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f07/m2389.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f05/m2296.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f05/m2295.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f05/m2288.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f05/m2253.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f05/m2252.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f04/m2246.ts",
+        "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/pkg02/f05/m2273.tsx",
+    "to": "src/pkg02/f03/m2174.ts",
+    "unresolvedTo": "../f03/m2174",
+    "dependencyTypes": ["local", "dynamic-import"],
+    "rule": {
+      "severity": "warn",
+      "name": "no-runtime-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/pkg02/f03/m2174.ts",
+        "dependencyTypes": ["local", "dynamic-import"]
+      },
+      {
+        "name": "src/pkg02/f03/m2173.tsx",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2095.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2094.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2093.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2092.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2091.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2090.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f07/m2389.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f05/m2296.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f05/m2295.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f05/m2288.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f05/m2277.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f05/m2276.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f05/m2275.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f05/m2274.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f05/m2273.tsx",
+        "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/pkg02/f06/m2308.ts",
+    "to": "src/pkg02/f04/m2213.ts",
+    "unresolvedTo": "../f04/m2213",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "warn",
+      "name": "no-runtime-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/pkg02/f04/m2213.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2096.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2095.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2094.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2093.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2092.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2091.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2090.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f07/m2389.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f06/m2336.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f06/m2335.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f06/m2334.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f06/m2316.tsx",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f06/m2315.mjs",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f06/m2313.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f06/m2312.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f06/m2311.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f06/m2310.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f06/m2309.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f06/m2308.ts",
+        "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/pkg02/f06/m2342.ts",
+    "to": "src/pkg02/f03/m2154.ts",
+    "unresolvedTo": "../f03/m2154",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "warn",
+      "name": "no-runtime-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/pkg02/f03/m2154.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f02/m2141.ts",
+        "dependencyTypes": ["local", "dynamic-import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2097.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2096.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2095.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2094.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2093.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2092.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2091.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2090.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f07/m2389.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f07/m2368.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f06/m2348.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f06/m2347.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f06/m2346.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f06/m2345.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f06/m2344.cjs",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f06/m2343.js",
+        "dependencyTypes": ["local", "require"]
+      },
+      {
+        "name": "src/pkg02/f06/m2342.ts",
+        "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "module",
+    "from": "src/pkg00/f17/m890.ts",
+    "to": "src/pkg00/f17/m890.ts",
+    "rule": {
+      "severity": "warn",
+      "name": "not-reachable-from-main"
+    }
+  },
+  {
+    "type": "instability",
+    "from": "src/pkg02/f07",
+    "to": "src/pkg02/f04",
+    "rule": {
+      "severity": "info",
+      "name": "folder-not-to-more-unstable"
+    },
+    "metrics": {
+      "from": {
+        "instability": 0.5594936708860759
+      },
+      "to": {
+        "instability": 0.5902439024390244
+      }
+    }
+  },
+  {
+    "type": "instability",
+    "from": "src/pkg02/f19",
+    "to": "src/pkg01/f09",
+    "rule": {
+      "severity": "info",
+      "name": "folder-not-to-more-unstable"
+    },
+    "metrics": {
+      "from": {
+        "instability": 0.5596590909090909
+      },
+      "to": {
+        "instability": 0.5677570093457944
+      }
+    }
+  },
+  {
+    "type": "instability",
+    "from": "src/pkg03/f08",
+    "to": "src/pkg03/f02",
+    "rule": {
+      "severity": "info",
+      "name": "folder-not-to-more-unstable"
+    },
+    "metrics": {
+      "from": {
+        "instability": 0.5853658536585366
+      },
+      "to": {
+        "instability": 0.587467362924282
+      }
+    }
+  },
+  {
+    "type": "cycle",
+    "from": "src/pkg00/f04/m218.ts",
+    "to": "src/pkg00/f04/m205.ts",
+    "unresolvedTo": "./m205",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "info",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/pkg00/f04/m205.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f04/m204.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f04/m203.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f04/m202.tsx",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f04/m201.cjs",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f04/m200.ts",
+        "dependencyTypes": ["local", "require"]
+      },
+      {
+        "name": "src/pkg00/f09/m499.ts",
+        "dependencyTypes": [
+          "local",
+          "type-only",
+          "import",
+          "pre-compilation-only"
+        ]
+      },
+      {
+        "name": "src/pkg00/f07/m384.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f04/m237.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f04/m236.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f04/m224.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f04/m223.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f04/m222.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f04/m221.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f04/m220.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f04/m219.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f04/m218.ts",
+        "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/pkg00/f05/m266.ts",
+    "to": "src/pkg00/f04/m227.ts",
+    "unresolvedTo": "../f04/m227",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "info",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/pkg00/f04/m227.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f04/m211.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f04/m205.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f04/m204.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f04/m203.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f04/m202.tsx",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f04/m201.cjs",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f04/m200.ts",
+        "dependencyTypes": ["local", "require"]
+      },
+      {
+        "name": "src/pkg00/f09/m499.ts",
+        "dependencyTypes": [
+          "local",
+          "type-only",
+          "import",
+          "pre-compilation-only"
+        ]
+      },
+      {
+        "name": "src/pkg00/f07/m384.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f05/m276.ts",
+        "dependencyTypes": [
+          "local",
+          "type-only",
+          "import",
+          "pre-compilation-only"
+        ]
+      },
+      {
+        "name": "src/pkg00/f05/m275.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f05/m274.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f05/m270.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f05/m269.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f05/m268.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f05/m267.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f05/m266.ts",
+        "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/pkg00/f05/m287.cjs",
+    "to": "src/pkg00/f05/m272.mjs",
+    "unresolvedTo": "./m272.mjs",
+    "dependencyTypes": ["local", "require"],
+    "rule": {
+      "severity": "info",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/pkg00/f05/m272.mjs",
+        "dependencyTypes": ["local", "require"]
+      },
+      {
+        "name": "src/pkg00/f04/m201.cjs",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f04/m200.ts",
+        "dependencyTypes": ["local", "require"]
+      },
+      {
+        "name": "src/pkg00/f09/m499.ts",
+        "dependencyTypes": [
+          "local",
+          "type-only",
+          "import",
+          "pre-compilation-only"
+        ]
+      },
+      {
+        "name": "src/pkg00/f07/m384.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f05/m299.ts",
+        "dependencyTypes": [
+          "local",
+          "type-only",
+          "import",
+          "pre-compilation-only"
+        ]
+      },
+      {
+        "name": "src/pkg00/f05/m298.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f05/m297.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f05/m289.ts",
+        "dependencyTypes": [
+          "local",
+          "type-only",
+          "import",
+          "pre-compilation-only"
+        ]
+      },
+      {
+        "name": "src/pkg00/f05/m288.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f05/m287.cjs",
+        "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/pkg00/f06/m311.ts",
+    "to": "src/pkg00/f04/m245.ts",
+    "unresolvedTo": "../f04/m245",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "info",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/pkg00/f04/m245.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f04/m223.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f04/m204.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f04/m203.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f04/m202.tsx",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f04/m201.cjs",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f04/m200.ts",
+        "dependencyTypes": ["local", "require"]
+      },
+      {
+        "name": "src/pkg00/f09/m499.ts",
+        "dependencyTypes": [
+          "local",
+          "type-only",
+          "import",
+          "pre-compilation-only"
+        ]
+      },
+      {
+        "name": "src/pkg00/f07/m384.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f06/m321.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f06/m320.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f06/m319.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f06/m315.mjs",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f06/m314.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f06/m313.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f06/m312.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f06/m311.ts",
+        "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/pkg00/f06/m325.ts",
+    "to": "src/pkg00/f05/m290.ts",
+    "unresolvedTo": "../f05/m290",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "info",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/pkg00/f05/m290.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f04/m236.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f04/m204.ts",
+        "dependencyTypes": [
+          "local",
+          "type-only",
+          "import",
+          "pre-compilation-only"
+        ]
+      },
+      {
+        "name": "src/pkg00/f04/m203.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f04/m202.tsx",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f04/m201.cjs",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f04/m200.ts",
+        "dependencyTypes": ["local", "require"]
+      },
+      {
+        "name": "src/pkg00/f09/m499.ts",
+        "dependencyTypes": [
+          "local",
+          "type-only",
+          "import",
+          "pre-compilation-only"
+        ]
+      },
+      {
+        "name": "src/pkg00/f07/m384.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f06/m332.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f06/m331.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f06/m330.tsx",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f06/m329.js",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f06/m328.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f06/m327.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f06/m326.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f06/m325.ts",
+        "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/pkg00/f06/m342.ts",
+    "to": "src/pkg00/f04/m224.ts",
+    "unresolvedTo": "../f04/m224",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "info",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/pkg00/f04/m224.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f04/m202.tsx",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f04/m201.cjs",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f04/m200.ts",
+        "dependencyTypes": ["local", "require"]
+      },
+      {
+        "name": "src/pkg00/f09/m499.ts",
+        "dependencyTypes": [
+          "local",
+          "type-only",
+          "import",
+          "pre-compilation-only"
+        ]
+      },
+      {
+        "name": "src/pkg00/f07/m384.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f07/m375.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f07/m374.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f07/m367.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f07/m366.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f07/m365.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f07/m362.ts",
+        "dependencyTypes": [
+          "local",
+          "type-only",
+          "import",
+          "pre-compilation-only"
+        ]
+      },
+      {
+        "name": "src/pkg00/f06/m343.js",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f06/m342.ts",
+        "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/pkg00/f07/m358.mjs",
+    "to": "src/pkg00/f07/m357.ts",
+    "unresolvedTo": "./m357",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "info",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/pkg00/f07/m357.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f04/m205.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f04/m204.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f04/m203.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f04/m202.tsx",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f04/m201.cjs",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f04/m200.ts",
+        "dependencyTypes": ["local", "require"]
+      },
+      {
+        "name": "src/pkg00/f09/m499.ts",
+        "dependencyTypes": [
+          "local",
+          "type-only",
+          "import",
+          "pre-compilation-only"
+        ]
+      },
+      {
+        "name": "src/pkg00/f07/m384.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f07/m375.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f07/m374.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f07/m367.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f07/m366.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f07/m365.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f07/m362.ts",
+        "dependencyTypes": [
+          "local",
+          "type-only",
+          "import",
+          "pre-compilation-only"
+        ]
+      },
+      {
+        "name": "src/pkg00/f07/m361.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f07/m360.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f07/m359.tsx",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f07/m358.mjs",
+        "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/pkg00/f07/m370.ts",
+    "to": "src/pkg00/f07/m358.mjs",
+    "unresolvedTo": "./m358.mjs",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "info",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/pkg00/f07/m358.mjs",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f04/m230.tsx",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f04/m210.ts",
+        "dependencyTypes": ["local", "dynamic-import"]
+      },
+      {
+        "name": "src/pkg00/f04/m209.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f04/m205.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f04/m204.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f04/m203.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f04/m202.tsx",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f04/m201.cjs",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f04/m200.ts",
+        "dependencyTypes": ["local", "require"]
+      },
+      {
+        "name": "src/pkg00/f09/m499.ts",
+        "dependencyTypes": [
+          "local",
+          "type-only",
+          "import",
+          "pre-compilation-only"
+        ]
+      },
+      {
+        "name": "src/pkg00/f07/m384.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f07/m375.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f07/m374.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f07/m373.tsx",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f07/m370.ts",
+        "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/pkg00/f07/m390.ts",
+    "to": "src/pkg00/f05/m292.ts",
+    "unresolvedTo": "../f05/m292",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "info",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/pkg00/f05/m292.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f05/m260.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f05/m259.tsx",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f05/m250.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f04/m238.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f04/m206.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f04/m205.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f04/m204.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f04/m203.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f04/m202.tsx",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f04/m201.cjs",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f04/m200.ts",
+        "dependencyTypes": ["local", "require"]
+      },
+      {
+        "name": "src/pkg00/f09/m499.ts",
+        "dependencyTypes": [
+          "local",
+          "type-only",
+          "import",
+          "pre-compilation-only"
+        ]
+      },
+      {
+        "name": "src/pkg00/f07/m393.ts",
+        "dependencyTypes": ["local", "dynamic-import"]
+      },
+      {
+        "name": "src/pkg00/f07/m392.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f07/m391.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f07/m390.ts",
+        "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/pkg00/f08/m405.ts",
+    "to": "src/pkg00/f07/m389.ts",
+    "unresolvedTo": "../f07/m389",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "info",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/pkg00/f07/m389.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f04/m221.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f04/m220.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f04/m219.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f04/m209.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f04/m205.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f04/m204.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f04/m203.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f04/m202.tsx",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f04/m201.cjs",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f04/m200.ts",
+        "dependencyTypes": ["local", "require"]
+      },
+      {
+        "name": "src/pkg00/f09/m499.ts",
+        "dependencyTypes": [
+          "local",
+          "type-only",
+          "import",
+          "pre-compilation-only"
+        ]
+      },
+      {
+        "name": "src/pkg00/f09/m463.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f08/m415.mjs",
+        "dependencyTypes": [
+          "local",
+          "type-only",
+          "import",
+          "pre-compilation-only"
+        ]
+      },
+      {
+        "name": "src/pkg00/f08/m407.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f08/m406.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f08/m405.ts",
+        "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/pkg00/f08/m419.ts",
+    "to": "src/pkg00/f06/m331.ts",
+    "unresolvedTo": "../f06/m331",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "info",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/pkg00/f06/m331.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f05/m275.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f05/m274.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f04/m213.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f04/m212.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f04/m211.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f04/m205.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f04/m204.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f04/m203.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f04/m202.tsx",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f04/m201.cjs",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f04/m200.ts",
+        "dependencyTypes": ["local", "require"]
+      },
+      {
+        "name": "src/pkg00/f09/m499.ts",
+        "dependencyTypes": [
+          "local",
+          "type-only",
+          "import",
+          "pre-compilation-only"
+        ]
+      },
+      {
+        "name": "src/pkg00/f09/m463.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f08/m447.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f08/m419.ts",
+        "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/pkg00/f08/m429.js",
+    "to": "src/pkg00/f04/m202.tsx",
+    "unresolvedTo": "../f04/m202",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "info",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/pkg00/f04/m202.tsx",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f04/m201.cjs",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f04/m200.ts",
+        "dependencyTypes": ["local", "require"]
+      },
+      {
+        "name": "src/pkg00/f09/m499.ts",
+        "dependencyTypes": [
+          "local",
+          "type-only",
+          "import",
+          "pre-compilation-only"
+        ]
+      },
+      {
+        "name": "src/pkg00/f09/m463.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f08/m447.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f08/m446.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f08/m440.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f08/m433.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f08/m432.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f08/m431.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f08/m430.tsx",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f08/m429.js",
+        "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/pkg00/f08/m442.ts",
+    "to": "src/pkg00/f07/m392.ts",
+    "unresolvedTo": "../f07/m392",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "info",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/pkg00/f07/m392.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f05/m275.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f05/m274.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f04/m213.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f04/m212.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f04/m211.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f04/m205.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f04/m204.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f04/m203.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f04/m202.tsx",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f04/m201.cjs",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f04/m200.ts",
+        "dependencyTypes": ["local", "require"]
+      },
+      {
+        "name": "src/pkg00/f09/m499.ts",
+        "dependencyTypes": [
+          "local",
+          "type-only",
+          "import",
+          "pre-compilation-only"
+        ]
+      },
+      {
+        "name": "src/pkg00/f09/m463.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f08/m447.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f08/m446.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f08/m445.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f08/m444.cjs",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f08/m443.js",
+        "dependencyTypes": ["local", "require"]
+      },
+      {
+        "name": "src/pkg00/f08/m442.ts",
+        "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/pkg00/f09/m459.tsx",
+    "to": "src/pkg00/f07/m360.ts",
+    "unresolvedTo": "../f07/m360",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "info",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/pkg00/f07/m360.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f05/m250.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f04/m238.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f04/m206.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f04/m205.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f04/m204.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f04/m203.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f04/m202.tsx",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f04/m201.cjs",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f04/m200.ts",
+        "dependencyTypes": ["local", "require"]
+      },
+      {
+        "name": "src/pkg00/f09/m499.ts",
+        "dependencyTypes": [
+          "local",
+          "type-only",
+          "import",
+          "pre-compilation-only"
+        ]
+      },
+      {
+        "name": "src/pkg00/f09/m463.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f09/m462.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f09/m461.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f09/m460.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f09/m459.tsx",
+        "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/pkg00/f09/m473.tsx",
+    "to": "src/pkg00/f09/m454.ts",
+    "unresolvedTo": "./m454",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "info",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/pkg00/f09/m454.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f06/m308.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f06/m307.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f04/m242.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f04/m208.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f04/m207.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f04/m206.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f04/m205.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f04/m204.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f04/m203.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f04/m202.tsx",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f04/m201.cjs",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f04/m200.ts",
+        "dependencyTypes": ["local", "require"]
+      },
+      {
+        "name": "src/pkg00/f09/m499.ts",
+        "dependencyTypes": [
+          "local",
+          "type-only",
+          "import",
+          "pre-compilation-only"
+        ]
+      },
+      {
+        "name": "src/pkg00/f09/m498.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f09/m497.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f09/m496.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f09/m495.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f09/m479.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f09/m477.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f09/m474.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f09/m473.tsx",
+        "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/pkg00/f09/m488.ts",
+    "to": "src/pkg00/f08/m431.ts",
+    "unresolvedTo": "../f08/m431",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "info",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/pkg00/f08/m431.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f07/m395.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f05/m269.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f05/m268.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f04/m225.ts",
+        "dependencyTypes": [
+          "local",
+          "type-only",
+          "import",
+          "pre-compilation-only"
+        ]
+      },
+      {
+        "name": "src/pkg00/f04/m203.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f04/m202.tsx",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f04/m201.cjs",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f04/m200.ts",
+        "dependencyTypes": ["local", "require"]
+      },
+      {
+        "name": "src/pkg00/f09/m499.ts",
+        "dependencyTypes": [
+          "local",
+          "type-only",
+          "import",
+          "pre-compilation-only"
+        ]
+      },
+      {
+        "name": "src/pkg00/f09/m498.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f09/m497.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f09/m496.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f09/m495.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f09/m494.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f09/m493.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f09/m492.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f09/m491.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f09/m490.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f09/m489.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg00/f09/m488.ts",
+        "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/pkg01/f03/m1190.ts",
+    "to": "src/pkg01/f02/m1148.ts",
+    "unresolvedTo": "../f02/m1148",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "info",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/pkg01/f02/m1148.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f02/m1147.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f02/m1146.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f02/m1145.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f08/m1444.cjs",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f06/m1326.ts",
+        "dependencyTypes": ["local", "require"]
+      },
+      {
+        "name": "src/pkg01/f05/m1285.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f03/m1193.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f03/m1192.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f03/m1191.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f03/m1190.ts",
+        "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/pkg01/f04/m1220.ts",
+    "to": "src/pkg01/f03/m1154.ts",
+    "unresolvedTo": "../f03/m1154",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "info",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/pkg01/f03/m1154.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f03/m1153.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f02/m1147.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f02/m1146.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f02/m1145.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f08/m1444.cjs",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f06/m1326.ts",
+        "dependencyTypes": ["local", "require"]
+      },
+      {
+        "name": "src/pkg01/f05/m1285.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f04/m1223.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f04/m1222.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f04/m1221.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f04/m1220.ts",
+        "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/pkg01/f04/m1242.ts",
+    "to": "src/pkg01/f03/m1153.ts",
+    "unresolvedTo": "../f03/m1153",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "info",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/pkg01/f03/m1153.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f02/m1147.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f02/m1146.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f02/m1145.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f08/m1444.cjs",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f06/m1326.ts",
+        "dependencyTypes": ["local", "require"]
+      },
+      {
+        "name": "src/pkg01/f05/m1285.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f05/m1269.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f04/m1244.cjs",
+        "dependencyTypes": [
+          "local",
+          "type-only",
+          "import",
+          "pre-compilation-only"
+        ]
+      },
+      {
+        "name": "src/pkg01/f04/m1243.js",
+        "dependencyTypes": ["local", "require"]
+      },
+      {
+        "name": "src/pkg01/f04/m1242.ts",
+        "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/pkg01/f05/m1255.ts",
+    "to": "src/pkg01/f04/m1234.ts",
+    "unresolvedTo": "../f04/m1234",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "info",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/pkg01/f04/m1234.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f03/m1165.ts",
+        "dependencyTypes": [
+          "local",
+          "type-only",
+          "import",
+          "pre-compilation-only"
+        ]
+      },
+      {
+        "name": "src/pkg01/f03/m1156.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f03/m1155.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f03/m1154.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f03/m1153.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f02/m1147.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f02/m1146.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f02/m1145.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f08/m1444.cjs",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f06/m1326.ts",
+        "dependencyTypes": ["local", "require"]
+      },
+      {
+        "name": "src/pkg01/f05/m1285.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f05/m1269.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f05/m1268.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f05/m1262.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f05/m1261Controller.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f05/m1260.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f05/m1259.tsx",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f05/m1258.mjs",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f05/m1257.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f05/m1256.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f05/m1255.ts",
+        "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/pkg01/f05/m1269.ts",
+    "to": "src/pkg01/f04/m1210.ts",
+    "unresolvedTo": "../f04/m1210",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "info",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/pkg01/f04/m1210.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f04/m1203.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f03/m1150.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f02/m1149.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f02/m1146.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f02/m1145.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f08/m1444.cjs",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f06/m1326.ts",
+        "dependencyTypes": ["local", "require"]
+      },
+      {
+        "name": "src/pkg01/f05/m1285.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f05/m1269.ts",
+        "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/pkg01/f05/m1286.js",
+    "to": "src/pkg01/f05/m1285.ts",
+    "unresolvedTo": "./m1285",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "info",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/pkg01/f05/m1285.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f03/m1176.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f03/m1175.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f03/m1165.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f03/m1156.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f03/m1155.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f03/m1154.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f03/m1153.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f02/m1147.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f02/m1146.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f02/m1145.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f08/m1444.cjs",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f06/m1326.ts",
+        "dependencyTypes": ["local", "require"]
+      },
+      {
+        "name": "src/pkg01/f06/m1325.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f06/m1324.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f06/m1323.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f05/m1297.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f05/m1296.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f05/m1295.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f05/m1294.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f05/m1293.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f05/m1292.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f05/m1291.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f05/m1290.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f05/m1289.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f05/m1288.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f05/m1287.cjs",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f05/m1286.js",
+        "dependencyTypes": ["local", "require"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/pkg01/f06/m1301.cjs",
+    "to": "src/pkg01/f03/m1189.ts",
+    "unresolvedTo": "../f03/m1189",
+    "dependencyTypes": ["local", "require"],
+    "rule": {
+      "severity": "info",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/pkg01/f03/m1189.ts",
+        "dependencyTypes": ["local", "require"]
+      },
+      {
+        "name": "src/pkg01/f02/m1149.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f02/m1146.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f02/m1145.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f08/m1444.cjs",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f06/m1326.ts",
+        "dependencyTypes": ["local", "require"]
+      },
+      {
+        "name": "src/pkg01/f06/m1325.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f06/m1324.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f06/m1323.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f06/m1307.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f06/m1301.cjs",
+        "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/pkg01/f06/m1317.ts",
+    "to": "src/pkg01/f04/m1200.js",
+    "unresolvedTo": "../f04/m1200.js",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "info",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/pkg01/f04/m1200.js",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f03/m1160.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f03/m1159.tsx",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f03/m1151.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f02/m1149.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f02/m1146.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f02/m1145.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f08/m1444.cjs",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f06/m1326.ts",
+        "dependencyTypes": ["local", "require"]
+      },
+      {
+        "name": "src/pkg01/f06/m1325.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f06/m1324.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f06/m1323.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f06/m1322.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f06/m1321.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f06/m1318.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f06/m1317.ts",
+        "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/pkg01/f06/m1333.ts",
+    "to": "src/pkg01/f06/m1313.ts",
+    "unresolvedTo": "./m1313",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "info",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/pkg01/f06/m1313.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f04/m1230.tsx",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f03/m1178.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f03/m1177.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f03/m1165.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f03/m1156.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f03/m1155.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f03/m1154.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f03/m1153.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f02/m1147.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f02/m1146.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f02/m1145.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f08/m1444.cjs",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f06/m1341.ts",
+        "dependencyTypes": ["local", "require"]
+      },
+      {
+        "name": "src/pkg01/f06/m1340.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f06/m1339.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f06/m1338.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f06/m1337.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f06/m1336.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f06/m1335.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f06/m1334.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f06/m1333.ts",
+        "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/pkg01/f06/m1349.ts",
+    "to": "src/pkg01/f05/m1251.ts",
+    "unresolvedTo": "../f05/m1251",
+    "dependencyTypes": ["local", "type-only", "import", "pre-compilation-only"],
+    "rule": {
+      "severity": "info",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/pkg01/f05/m1251.ts",
+        "dependencyTypes": [
+          "local",
+          "type-only",
+          "import",
+          "pre-compilation-only"
+        ]
+      },
+      {
+        "name": "src/pkg01/f04/m1202.tsx",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f03/m1170.ts",
+        "dependencyTypes": ["local", "dynamic-import"]
+      },
+      {
+        "name": "src/pkg01/f03/m1169.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f03/m1150.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f02/m1149.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f02/m1146.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f02/m1145.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f08/m1444.cjs",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f07/m1385.ts",
+        "dependencyTypes": ["local", "require"]
+      },
+      {
+        "name": "src/pkg01/f07/m1384.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f07/m1361.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f07/m1352.ts",
+        "dependencyTypes": [
+          "local",
+          "type-only",
+          "import",
+          "pre-compilation-only"
+        ]
+      },
+      {
+        "name": "src/pkg01/f07/m1351.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f07/m1350.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f06/m1349.ts",
+        "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/pkg01/f07/m1367.ts",
+    "to": "src/pkg01/f05/m1259.tsx",
+    "unresolvedTo": "../f05/m1259",
+    "dependencyTypes": ["local", "dynamic-import"],
+    "rule": {
+      "severity": "info",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/pkg01/f05/m1259.tsx",
+        "dependencyTypes": ["local", "dynamic-import"]
+      },
+      {
+        "name": "src/pkg01/f03/m1154.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f03/m1153.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f02/m1147.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f02/m1146.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f02/m1145.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f08/m1444.cjs",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f07/m1385.ts",
+        "dependencyTypes": ["local", "require"]
+      },
+      {
+        "name": "src/pkg01/f07/m1384.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f07/m1379.ts",
+        "dependencyTypes": [
+          "local",
+          "type-only",
+          "import",
+          "pre-compilation-only"
+        ]
+      },
+      {
+        "name": "src/pkg01/f07/m1377.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f07/m1376.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f07/m1375.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f07/m1374.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f07/m1371.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f07/m1370.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f07/m1369.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f07/m1368.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f07/m1367.ts",
+        "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/pkg01/f07/m1386.js",
+    "to": "src/pkg01/f05/m1276.ts",
+    "unresolvedTo": "../f05/m1276",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "info",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/pkg01/f05/m1276.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f03/m1178.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f03/m1177.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f03/m1165.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f03/m1156.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f03/m1155.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f03/m1154.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f03/m1153.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f02/m1147.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f02/m1146.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f02/m1145.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f08/m1444.cjs",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f08/m1403.ts",
+        "dependencyTypes": ["local", "require"]
+      },
+      {
+        "name": "src/pkg01/f08/m1400.js",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f07/m1395.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f07/m1394.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f07/m1393.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f07/m1392.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f07/m1391.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f07/m1387.cjs",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f07/m1386.js",
+        "dependencyTypes": ["local", "require"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/pkg01/f08/m1404.ts",
+    "to": "src/pkg01/f06/m1306.ts",
+    "unresolvedTo": "../f06/m1306",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "info",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/pkg01/f06/m1306.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f03/m1196.ts",
+        "dependencyTypes": [
+          "local",
+          "type-only",
+          "import",
+          "pre-compilation-only"
+        ]
+      },
+      {
+        "name": "src/pkg01/f03/m1195.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f03/m1156.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f03/m1155.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f03/m1154.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f03/m1153.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f02/m1147.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f02/m1146.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f02/m1145.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f08/m1444.cjs",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f08/m1435.ts",
+        "dependencyTypes": ["local", "require"]
+      },
+      {
+        "name": "src/pkg01/f08/m1429.js",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f08/m1428.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f08/m1404.ts",
+        "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/pkg01/f08/m1418.ts",
+    "to": "src/pkg01/f07/m1372.mjs",
+    "unresolvedTo": "../f07/m1372.mjs",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "info",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/pkg01/f07/m1372.mjs",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f05/m1253.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f02/m1146.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f02/m1145.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f08/m1444.cjs",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f08/m1435.ts",
+        "dependencyTypes": ["local", "require"]
+      },
+      {
+        "name": "src/pkg01/f08/m1429.js",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f08/m1428.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f08/m1427.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f08/m1426.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f08/m1425.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f08/m1424.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f08/m1423.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f08/m1422.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f08/m1421.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f08/m1420.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f08/m1419.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f08/m1418.ts",
+        "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/pkg01/f08/m1433.ts",
+    "to": "src/pkg01/f07/m1377.ts",
+    "unresolvedTo": "../f07/m1377",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "info",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/pkg01/f07/m1377.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f05/m1257.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f02/m1147.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f02/m1146.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f02/m1145.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f08/m1444.cjs",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f08/m1435.ts",
+        "dependencyTypes": ["local", "require"]
+      },
+      {
+        "name": "src/pkg01/f08/m1434.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg01/f08/m1433.ts",
+        "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/pkg02/f02/m2101.cjs",
+    "to": "src/pkg02/f02/m2100.js",
+    "unresolvedTo": "./m2100.js",
+    "dependencyTypes": ["local", "require"],
+    "rule": {
+      "severity": "info",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/pkg02/f02/m2100.js",
+        "dependencyTypes": ["local", "require"]
+      },
+      {
+        "name": "src/pkg02/f01/m2094.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2093.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2092.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2091.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2090.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f07/m2389.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f05/m2296.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f04/m2228.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f02/m2146.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f02/m2111.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f02/m2105.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f02/m2104.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f02/m2103.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f02/m2102.tsx",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f02/m2101.cjs",
+        "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/pkg02/f03/m2150.ts",
+    "to": "src/pkg02/f02/m2109.ts",
+    "unresolvedTo": "../f02/m2109",
+    "dependencyTypes": ["local", "type-only", "import", "pre-compilation-only"],
+    "rule": {
+      "severity": "info",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/pkg02/f02/m2109.ts",
+        "dependencyTypes": [
+          "local",
+          "type-only",
+          "import",
+          "pre-compilation-only"
+        ]
+      },
+      {
+        "name": "src/pkg02/f02/m2102.tsx",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f02/m2101.cjs",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f02/m2100.js",
+        "dependencyTypes": ["local", "require"]
+      },
+      {
+        "name": "src/pkg02/f01/m2094.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2093.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2092.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2091.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2090.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f07/m2389.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f05/m2296.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f04/m2228.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f03/m2169.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f03/m2156.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f03/m2155.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f03/m2154.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f03/m2153.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f03/m2152.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f03/m2151.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f03/m2150.ts",
+        "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/pkg02/f03/m2175.ts",
+    "to": "src/pkg02/f03/m2167.ts",
+    "unresolvedTo": "./m2167",
+    "dependencyTypes": ["local", "type-only", "import", "pre-compilation-only"],
+    "rule": {
+      "severity": "info",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/pkg02/f03/m2167.ts",
+        "dependencyTypes": [
+          "local",
+          "type-only",
+          "import",
+          "pre-compilation-only"
+        ]
+      },
+      {
+        "name": "src/pkg02/f02/m2106.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f02/m2105.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f02/m2104.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2097.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2096.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2095.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2094.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2093.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2092.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2091.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2090.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f07/m2389.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f05/m2296.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f04/m2228.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f03/m2177.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f03/m2176.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f03/m2175.ts",
+        "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/pkg02/f04/m2200.js",
+    "to": "src/pkg02/f03/m2189.ts",
+    "unresolvedTo": "../f03/m2189",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "info",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/pkg02/f03/m2189.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f03/m2188.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f02/m2132.ts",
+        "dependencyTypes": [
+          "local",
+          "type-only",
+          "import",
+          "pre-compilation-only"
+        ]
+      },
+      {
+        "name": "src/pkg02/f01/m2095.ts",
+        "dependencyTypes": [
+          "local",
+          "type-only",
+          "import",
+          "pre-compilation-only"
+        ]
+      },
+      {
+        "name": "src/pkg02/f01/m2094.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2093.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2092.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2091.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2090.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f07/m2389.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f05/m2296.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f04/m2228.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f04/m2212.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f04/m2211.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f04/m2210.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f04/m2209.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f04/m2208.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f04/m2207.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f04/m2201.cjs",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f04/m2200.js",
+        "dependencyTypes": ["local", "require"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/pkg02/f04/m2213.ts",
+    "to": "src/pkg02/f04/m2204.ts",
+    "unresolvedTo": "./m2204",
+    "dependencyTypes": ["local", "type-only", "import", "pre-compilation-only"],
+    "rule": {
+      "severity": "info",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/pkg02/f04/m2204.ts",
+        "dependencyTypes": [
+          "local",
+          "type-only",
+          "import",
+          "pre-compilation-only"
+        ]
+      },
+      {
+        "name": "src/pkg02/f02/m2100.js",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2094.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2093.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2092.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2091.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2090.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f07/m2389.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f05/m2296.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f04/m2228.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f04/m2227.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f04/m2226.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f04/m2219.ts",
+        "dependencyTypes": [
+          "local",
+          "type-only",
+          "import",
+          "pre-compilation-only"
+        ]
+      },
+      {
+        "name": "src/pkg02/f04/m2218.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f04/m2217.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f04/m2216.tsx",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f04/m2215.mjs",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f04/m2214.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f04/m2213.ts",
+        "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/pkg02/f04/m2230.tsx",
+    "to": "src/pkg02/f04/m2229.js",
+    "unresolvedTo": "./m2229.js",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "info",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/pkg02/f04/m2229.js",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f02/m2139.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f02/m2105.ts",
+        "dependencyTypes": ["local", "dynamic-import"]
+      },
+      {
+        "name": "src/pkg02/f02/m2104.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2097.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2096.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2095.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2094.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2093.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2092.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2091.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2090.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f07/m2389.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f05/m2296.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f04/m2242.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f04/m2241.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f04/m2237.ts",
+        "dependencyTypes": [
+          "local",
+          "type-only",
+          "import",
+          "pre-compilation-only"
+        ]
+      },
+      {
+        "name": "src/pkg02/f04/m2236.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f04/m2235.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f04/m2234.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f04/m2233.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f04/m2232.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f04/m2231Controller.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f04/m2230.tsx",
+        "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/pkg02/f04/m2248.ts",
+    "to": "src/pkg02/f03/m2153.ts",
+    "unresolvedTo": "../f03/m2153",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "info",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/pkg02/f03/m2153.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2097.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2096.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2095.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2094.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2093.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2092.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2091.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2090.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f07/m2389.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f05/m2296.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f05/m2295.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f05/m2288.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f05/m2253.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f05/m2252.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f05/m2251.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f05/m2250.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f04/m2249.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f04/m2248.ts",
+        "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/pkg02/f05/m2264.ts",
+    "to": "src/pkg02/f03/m2182.ts",
+    "unresolvedTo": "../f03/m2182",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "info",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/pkg02/f03/m2182.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f02/m2116.tsx",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f02/m2115.mjs",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f02/m2103.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f02/m2102.tsx",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f02/m2101.cjs",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f02/m2100.js",
+        "dependencyTypes": ["local", "require"]
+      },
+      {
+        "name": "src/pkg02/f01/m2094.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2093.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2092.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2091.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2090.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f07/m2389.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f05/m2296.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f05/m2295.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f05/m2288.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f05/m2269.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f05/m2268.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f05/m2267.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f05/m2266.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f05/m2264.ts",
+        "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/pkg02/f05/m2283.ts",
+    "to": "src/pkg02/f05/m2256.ts",
+    "unresolvedTo": "./m2256",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "info",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/pkg02/f05/m2256.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f02/m2100.js",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2094.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2093.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2092.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2091.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2090.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f07/m2389.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f05/m2296.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f05/m2295.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f05/m2288.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f05/m2287.cjs",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f05/m2286.js",
+        "dependencyTypes": ["local", "require"]
+      },
+      {
+        "name": "src/pkg02/f05/m2285.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f05/m2284.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f05/m2283.ts",
+        "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/pkg02/f06/m2302.tsx",
+    "to": "src/pkg02/f05/m2294.ts",
+    "unresolvedTo": "../f05/m2294",
+    "dependencyTypes": ["local", "type-only", "import", "pre-compilation-only"],
+    "rule": {
+      "severity": "info",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/pkg02/f05/m2294.ts",
+        "dependencyTypes": [
+          "local",
+          "type-only",
+          "import",
+          "pre-compilation-only"
+        ]
+      },
+      {
+        "name": "src/pkg02/f03/m2180.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2095.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2094.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2093.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2092.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2091.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2090.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f07/m2389.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f06/m2336.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f06/m2335.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f06/m2334.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f06/m2316.tsx",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f06/m2315.mjs",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f06/m2313.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f06/m2312.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f06/m2311.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f06/m2310.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f06/m2306.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f06/m2303.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f06/m2302.tsx",
+        "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/pkg02/f06/m2319.ts",
+    "to": "src/pkg02/f04/m2213.ts",
+    "unresolvedTo": "../f04/m2213",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "info",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/pkg02/f04/m2213.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2096.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2095.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2094.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2093.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2092.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2091.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2090.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f07/m2389.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f06/m2336.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f06/m2335.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f06/m2334.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f06/m2320.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f06/m2319.ts",
+        "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/pkg02/f06/m2334.ts",
+    "to": "src/pkg02/f05/m2257.ts",
+    "unresolvedTo": "../f05/m2257",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "info",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/pkg02/f05/m2257.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f02/m2143.js",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2095.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2094.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2093.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2092.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2091.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2090.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f07/m2389.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f06/m2336.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f06/m2335.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f06/m2334.ts",
+        "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/pkg02/f07/m2353.ts",
+    "to": "src/pkg02/f06/m2347.ts",
+    "unresolvedTo": "../f06/m2347",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "info",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/pkg02/f06/m2347.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f04/m2234.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f04/m2233.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f04/m2229.js",
+        "dependencyTypes": ["local", "dynamic-import"]
+      },
+      {
+        "name": "src/pkg02/f02/m2139.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f02/m2105.ts",
+        "dependencyTypes": ["local", "dynamic-import"]
+      },
+      {
+        "name": "src/pkg02/f02/m2104.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2097.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2096.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2095.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2094.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2093.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2092.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2091.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2090.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f07/m2389.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f07/m2368.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f07/m2362.ts",
+        "dependencyTypes": [
+          "local",
+          "type-only",
+          "import",
+          "pre-compilation-only"
+        ]
+      },
+      {
+        "name": "src/pkg02/f07/m2361.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f07/m2360.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f07/m2359.tsx",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f07/m2358.mjs",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f07/m2357.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f07/m2356.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f07/m2355.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f07/m2354.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f07/m2353.ts",
+        "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/pkg02/f07/m2370.ts",
+    "to": "src/pkg02/f05/m2275.ts",
+    "unresolvedTo": "../f05/m2275",
+    "dependencyTypes": ["local", "dynamic-import"],
+    "rule": {
+      "severity": "info",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/pkg02/f05/m2275.ts",
+        "dependencyTypes": ["local", "dynamic-import"]
+      },
+      {
+        "name": "src/pkg02/f03/m2172.mjs",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f02/m2105.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f02/m2104.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2097.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2096.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2095.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2094.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2093.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2092.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2091.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2090.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f07/m2389.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f07/m2375.ts",
+        "dependencyTypes": [
+          "local",
+          "type-only",
+          "import",
+          "pre-compilation-only"
+        ]
+      },
+      {
+        "name": "src/pkg02/f07/m2374.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f07/m2373.tsx",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f07/m2372.mjs",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f07/m2371.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f07/m2370.ts",
+        "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/pkg02/f07/m2384.ts",
+    "to": "src/pkg02/f07/m2355.ts",
+    "unresolvedTo": "./m2355",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "info",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/pkg02/f07/m2355.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f05/m2254.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f05/m2253.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f03/m2194.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2099.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2093.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2092.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2091.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f01/m2090.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f07/m2389.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f07/m2388.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f07/m2387.cjs",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f07/m2386.js",
+        "dependencyTypes": ["local", "require"]
+      },
+      {
+        "name": "src/pkg02/f07/m2385.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg02/f07/m2384.ts",
+        "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/pkg03/f01/m3084.ts",
+    "to": "src/pkg03/f01/m3054.ts",
+    "unresolvedTo": "./m3054",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "info",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/pkg03/f01/m3054.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f01/m3053.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f01/m3052.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f01/m3051.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f01/m3050.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f00/m3049.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f00/m3048.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f00/m3047.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f00/m3045.ts",
+        "dependencyTypes": [
+          "local",
+          "type-only",
+          "import",
+          "pre-compilation-only"
+        ]
+      },
+      {
+        "name": "src/pkg03/f00/m3041.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f00/m3040.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f00/m3039.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f00/m3038.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f00/m3037.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f00/m3036.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f00/m3035.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f06/m3334.ts",
+        "dependencyTypes": [
+          "local",
+          "type-only",
+          "import",
+          "pre-compilation-only"
+        ]
+      },
+      {
+        "name": "src/pkg03/f06/m3333.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f02/m3144.cjs",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f01/m3084.ts",
+        "dependencyTypes": ["local", "require"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/pkg03/f02/m3109.ts",
+    "to": "src/pkg03/f01/m3099.ts",
+    "unresolvedTo": "../f01/m3099",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "info",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/pkg03/f01/m3099.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f00/m3045.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f00/m3041.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f00/m3040.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f00/m3039.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f00/m3038.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f00/m3037.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f00/m3036.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f00/m3035.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f06/m3334.ts",
+        "dependencyTypes": [
+          "local",
+          "type-only",
+          "import",
+          "pre-compilation-only"
+        ]
+      },
+      {
+        "name": "src/pkg03/f06/m3333.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f02/m3144.cjs",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f02/m3130.tsx",
+        "dependencyTypes": ["local", "require"]
+      },
+      {
+        "name": "src/pkg03/f02/m3129.js",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f02/m3128.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f02/m3109.ts",
+        "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/pkg03/f02/m3135.ts",
+    "to": "src/pkg03/f01/m3063.ts",
+    "unresolvedTo": "../f01/m3063",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "info",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/pkg03/f01/m3063.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f00/m3039.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f00/m3038.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f00/m3037.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f00/m3036.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f00/m3035.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f06/m3334.ts",
+        "dependencyTypes": [
+          "local",
+          "type-only",
+          "import",
+          "pre-compilation-only"
+        ]
+      },
+      {
+        "name": "src/pkg03/f06/m3333.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f02/m3144.cjs",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f02/m3143.js",
+        "dependencyTypes": ["local", "require"]
+      },
+      {
+        "name": "src/pkg03/f02/m3142.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f02/m3141.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f02/m3140.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f02/m3138.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f02/m3137.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f02/m3136.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f02/m3135.ts",
+        "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/pkg03/f03/m3157.ts",
+    "to": "src/pkg03/f01/m3075.ts",
+    "unresolvedTo": "../f01/m3075",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "info",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/pkg03/f01/m3075.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f00/m3047.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f00/m3045.ts",
+        "dependencyTypes": [
+          "local",
+          "type-only",
+          "import",
+          "pre-compilation-only"
+        ]
+      },
+      {
+        "name": "src/pkg03/f00/m3041.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f00/m3040.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f00/m3039.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f00/m3038.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f00/m3037.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f00/m3036.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f00/m3035.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f06/m3334.ts",
+        "dependencyTypes": [
+          "local",
+          "type-only",
+          "import",
+          "pre-compilation-only"
+        ]
+      },
+      {
+        "name": "src/pkg03/f06/m3333.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f04/m3233.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f03/m3166.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f03/m3165.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f03/m3164.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f03/m3163.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f03/m3162.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f03/m3161.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f03/m3160.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f03/m3159.tsx",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f03/m3158.mjs",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f03/m3157.ts",
+        "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/pkg03/f03/m3172.mjs",
+    "to": "src/pkg03/f01/m3084.ts",
+    "unresolvedTo": "../f01/m3084",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "info",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/pkg03/f01/m3084.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f01/m3054.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f01/m3053.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f01/m3052.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f01/m3051.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f01/m3050.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f00/m3049.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f00/m3048.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f00/m3047.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f00/m3045.ts",
+        "dependencyTypes": [
+          "local",
+          "type-only",
+          "import",
+          "pre-compilation-only"
+        ]
+      },
+      {
+        "name": "src/pkg03/f00/m3041.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f00/m3040.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f00/m3039.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f00/m3038.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f00/m3037.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f00/m3036.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f00/m3035.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f06/m3334.ts",
+        "dependencyTypes": [
+          "local",
+          "type-only",
+          "import",
+          "pre-compilation-only"
+        ]
+      },
+      {
+        "name": "src/pkg03/f06/m3333.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f04/m3233.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f03/m3192.ts",
+        "dependencyTypes": [
+          "local",
+          "type-only",
+          "import",
+          "pre-compilation-only"
+        ]
+      },
+      {
+        "name": "src/pkg03/f03/m3180.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f03/m3179.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f03/m3178.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f03/m3177.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f03/m3172.mjs",
+        "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/pkg03/f03/m3191.ts",
+    "to": "src/pkg03/f03/m3161.ts",
+    "unresolvedTo": "./m3161",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "info",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/pkg03/f03/m3161.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f02/m3145.ts",
+        "dependencyTypes": ["local", "dynamic-import"]
+      },
+      {
+        "name": "src/pkg03/f02/m3144.cjs",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f00/m3045.ts",
+        "dependencyTypes": ["local", "require"]
+      },
+      {
+        "name": "src/pkg03/f00/m3041.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f00/m3040.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f00/m3039.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f00/m3038.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f00/m3037.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f00/m3036.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f00/m3035.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f06/m3334.ts",
+        "dependencyTypes": [
+          "local",
+          "type-only",
+          "import",
+          "pre-compilation-only"
+        ]
+      },
+      {
+        "name": "src/pkg03/f06/m3333.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f04/m3233.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f03/m3192.ts",
+        "dependencyTypes": [
+          "local",
+          "type-only",
+          "import",
+          "pre-compilation-only"
+        ]
+      },
+      {
+        "name": "src/pkg03/f03/m3191.ts",
+        "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/pkg03/f04/m3207.ts",
+    "to": "src/pkg03/f03/m3197.ts",
+    "unresolvedTo": "../f03/m3197",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "info",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/pkg03/f03/m3197.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f02/m3125.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f02/m3119.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f01/m3067.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f01/m3060.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f01/m3055.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f01/m3054.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f01/m3053.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f01/m3052.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f01/m3051.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f01/m3050.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f00/m3049.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f00/m3048.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f00/m3047.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f00/m3045.ts",
+        "dependencyTypes": [
+          "local",
+          "type-only",
+          "import",
+          "pre-compilation-only"
+        ]
+      },
+      {
+        "name": "src/pkg03/f00/m3041.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f00/m3040.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f00/m3039.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f00/m3038.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f00/m3037.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f00/m3036.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f00/m3035.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f06/m3334.ts",
+        "dependencyTypes": [
+          "local",
+          "type-only",
+          "import",
+          "pre-compilation-only"
+        ]
+      },
+      {
+        "name": "src/pkg03/f06/m3333.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f04/m3233.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f04/m3216.tsx",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f04/m3215.mjs",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f04/m3214.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f04/m3213.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f04/m3212.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f04/m3211.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f04/m3210.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f04/m3207.ts",
+        "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/pkg03/f04/m3224.ts",
+    "to": "src/pkg03/f02/m3139.ts",
+    "unresolvedTo": "../f02/m3139",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "info",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/pkg03/f02/m3139.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f02/m3138.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f01/m3099.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f00/m3045.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f00/m3041.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f00/m3040.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f00/m3039.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f00/m3038.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f00/m3037.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f00/m3036.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f00/m3035.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f06/m3334.ts",
+        "dependencyTypes": [
+          "local",
+          "type-only",
+          "import",
+          "pre-compilation-only"
+        ]
+      },
+      {
+        "name": "src/pkg03/f06/m3333.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f04/m3233.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f04/m3232.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f04/m3231.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f04/m3226.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f04/m3225.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f04/m3224.ts",
+        "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/pkg03/f04/m3242.ts",
+    "to": "src/pkg03/f04/m3211.ts",
+    "unresolvedTo": "./m3211",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "info",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/pkg03/f04/m3211.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f02/m3109.ts",
+        "dependencyTypes": [
+          "local",
+          "type-only",
+          "import",
+          "pre-compilation-only"
+        ]
+      },
+      {
+        "name": "src/pkg03/f00/m3044.cjs",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f00/m3043.js",
+        "dependencyTypes": ["local", "require"]
+      },
+      {
+        "name": "src/pkg03/f00/m3042.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f00/m3039.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f00/m3038.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f00/m3037.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f00/m3036.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f00/m3035.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f06/m3334.ts",
+        "dependencyTypes": [
+          "local",
+          "type-only",
+          "import",
+          "pre-compilation-only"
+        ]
+      },
+      {
+        "name": "src/pkg03/f06/m3333.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f05/m3284.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f04/m3248.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f04/m3247.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f04/m3243.js",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f04/m3242.ts",
+        "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/pkg03/f05/m3259.tsx",
+    "to": "src/pkg03/f04/m3208.ts",
+    "unresolvedTo": "../f04/m3208",
+    "dependencyTypes": ["local", "type-only", "import", "pre-compilation-only"],
+    "rule": {
+      "severity": "info",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/pkg03/f04/m3208.ts",
+        "dependencyTypes": [
+          "local",
+          "type-only",
+          "import",
+          "pre-compilation-only"
+        ]
+      },
+      {
+        "name": "src/pkg03/f02/m3135.ts",
+        "dependencyTypes": [
+          "local",
+          "type-only",
+          "import",
+          "pre-compilation-only"
+        ]
+      },
+      {
+        "name": "src/pkg03/f01/m3053.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f01/m3052.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f01/m3051.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f01/m3050.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f00/m3049.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f00/m3048.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f00/m3047.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f00/m3045.ts",
+        "dependencyTypes": [
+          "local",
+          "type-only",
+          "import",
+          "pre-compilation-only"
+        ]
+      },
+      {
+        "name": "src/pkg03/f00/m3041.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f00/m3040.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f00/m3039.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f00/m3038.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f00/m3037.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f00/m3036.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f00/m3035.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f06/m3334.ts",
+        "dependencyTypes": [
+          "local",
+          "type-only",
+          "import",
+          "pre-compilation-only"
+        ]
+      },
+      {
+        "name": "src/pkg03/f06/m3333.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f05/m3284.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f05/m3283.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f05/m3263.ts",
+        "dependencyTypes": ["local", "dynamic-import"]
+      },
+      {
+        "name": "src/pkg03/f05/m3262.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f05/m3261.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f05/m3260.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f05/m3259.tsx",
+        "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/pkg03/f05/m3278.ts",
+    "to": "src/pkg03/f03/m3187.cjs",
+    "unresolvedTo": "../f03/m3187.cjs",
+    "dependencyTypes": ["local", "type-only", "import", "pre-compilation-only"],
+    "rule": {
+      "severity": "info",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/pkg03/f03/m3187.cjs",
+        "dependencyTypes": [
+          "local",
+          "type-only",
+          "import",
+          "pre-compilation-only"
+        ]
+      },
+      {
+        "name": "src/pkg03/f01/m3067.ts",
+        "dependencyTypes": ["local", "require"]
+      },
+      {
+        "name": "src/pkg03/f01/m3060.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f01/m3055.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f01/m3054.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f01/m3053.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f01/m3052.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f01/m3051.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f01/m3050.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f00/m3049.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f00/m3048.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f00/m3047.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f00/m3045.ts",
+        "dependencyTypes": [
+          "local",
+          "type-only",
+          "import",
+          "pre-compilation-only"
+        ]
+      },
+      {
+        "name": "src/pkg03/f00/m3041.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f00/m3040.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f00/m3039.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f00/m3038.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f00/m3037.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f00/m3036.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f00/m3035.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f06/m3334.ts",
+        "dependencyTypes": [
+          "local",
+          "type-only",
+          "import",
+          "pre-compilation-only"
+        ]
+      },
+      {
+        "name": "src/pkg03/f06/m3333.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f05/m3284.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f05/m3283.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f05/m3282.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f05/m3281.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f05/m3280.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f05/m3279.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f05/m3278.ts",
+        "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/pkg03/f05/m3295.ts",
+    "to": "src/pkg03/f03/m3186.js",
+    "unresolvedTo": "../f03/m3186.js",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "info",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/pkg03/f03/m3186.js",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f01/m3068.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f00/m3040.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f00/m3039.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f00/m3038.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f00/m3037.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f00/m3036.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f00/m3035.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f06/m3334.ts",
+        "dependencyTypes": [
+          "local",
+          "type-only",
+          "import",
+          "pre-compilation-only"
+        ]
+      },
+      {
+        "name": "src/pkg03/f06/m3333.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f06/m3319.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f05/m3297.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f05/m3296.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f05/m3295.ts",
+        "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/pkg03/f06/m3314.ts",
+    "to": "src/pkg03/f03/m3199.ts",
+    "unresolvedTo": "../f03/m3199",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "info",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/pkg03/f03/m3199.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f01/m3089.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f01/m3063.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f00/m3039.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f00/m3038.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f00/m3037.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f00/m3036.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f00/m3035.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f06/m3334.ts",
+        "dependencyTypes": [
+          "local",
+          "type-only",
+          "import",
+          "pre-compilation-only"
+        ]
+      },
+      {
+        "name": "src/pkg03/f06/m3333.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f06/m3319.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f06/m3318.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f06/m3317.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f06/m3316.tsx",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f06/m3315.mjs",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f06/m3314.ts",
+        "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/pkg03/f06/m3331.ts",
+    "to": "src/pkg03/f04/m3236.ts",
+    "unresolvedTo": "../f04/m3236",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "info",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/pkg03/f04/m3236.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f02/m3136.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f01/m3078.ts",
+        "dependencyTypes": [
+          "local",
+          "type-only",
+          "import",
+          "pre-compilation-only"
+        ]
+      },
+      {
+        "name": "src/pkg03/f00/m3035.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f06/m3334.ts",
+        "dependencyTypes": [
+          "local",
+          "type-only",
+          "import",
+          "pre-compilation-only"
+        ]
+      },
+      {
+        "name": "src/pkg03/f06/m3333.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f06/m3332.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/pkg03/f06/m3331.ts",
+        "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "instability",
+    "from": "src/pkg01/f00/m1039.ts",
+    "to": "src/pkg00/f19/m990.ts",
+    "unresolvedTo": "../../pkg00/f19/m990",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "info",
+      "name": "not-to-more-unstable"
+    },
+    "metrics": {
+      "from": {
+        "instability": 0.3125
+      },
+      "to": {
+        "instability": 0.6
+      }
+    }
+  },
+  {
+    "type": "instability",
+    "from": "src/pkg01/f02/m1103.ts",
+    "to": "src/pkg01/f00/m1017.ts",
+    "unresolvedTo": "../f00/m1017",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "info",
+      "name": "not-to-more-unstable"
+    },
+    "metrics": {
+      "from": {
+        "instability": 0.7272727272727273
+      },
+      "to": {
+        "instability": 0.8181818181818182
+      }
+    }
+  },
+  {
+    "type": "instability",
+    "from": "src/pkg01/f03/m1155.ts",
+    "to": "src/pkg01/f03/m1154.ts",
+    "unresolvedTo": "./m1154",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "info",
+      "name": "not-to-more-unstable"
+    },
+    "metrics": {
+      "from": {
+        "instability": 0.42857142857142855
+      },
+      "to": {
+        "instability": 0.4666666666666667
+      }
+    }
+  },
+  {
+    "type": "instability",
+    "from": "src/pkg01/f03/m1195.ts",
+    "to": "src/pkg01/f02/m1105.ts",
+    "unresolvedTo": "../f02/m1105",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "info",
+      "name": "not-to-more-unstable"
+    },
+    "metrics": {
+      "from": {
+        "instability": 0.5625
+      },
+      "to": {
+        "instability": 0.6
+      }
+    }
+  },
+  {
+    "type": "instability",
+    "from": "src/pkg01/f04/m1232.ts",
+    "to": "src/pkg01/f04/m1231.ts",
+    "unresolvedTo": "./m1231",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "info",
+      "name": "not-to-more-unstable"
+    },
+    "metrics": {
+      "from": {
+        "instability": 0.18181818181818182
+      },
+      "to": {
+        "instability": 0.5882352941176471
+      }
+    }
+  },
+  {
+    "type": "instability",
+    "from": "src/pkg01/f05/m1269.ts",
+    "to": "src/pkg01/f04/m1228.ts",
+    "unresolvedTo": "../f04/m1228",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "info",
+      "name": "not-to-more-unstable"
+    },
+    "metrics": {
+      "from": {
+        "instability": 0.5
+      },
+      "to": {
+        "instability": 0.5384615384615384
+      }
+    }
+  },
+  {
+    "type": "instability",
+    "from": "src/pkg01/f06/m1312.ts",
+    "to": "src/pkg01/f06/m1303.ts",
+    "unresolvedTo": "./m1303",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "info",
+      "name": "not-to-more-unstable"
+    },
+    "metrics": {
+      "from": {
+        "instability": 0.3333333333333333
+      },
+      "to": {
+        "instability": 0.4444444444444444
+      }
+    }
+  },
+  {
+    "type": "instability",
+    "from": "src/pkg01/f06/m1343.js",
+    "to": "src/pkg01/f06/m1314.ts",
+    "unresolvedTo": "./m1314",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "info",
+      "name": "not-to-more-unstable"
+    },
+    "metrics": {
+      "from": {
+        "instability": 0.6363636363636364
+      },
+      "to": {
+        "instability": 0.75
+      }
+    }
+  },
+  {
+    "type": "instability",
+    "from": "src/pkg01/f07/m1381.ts",
+    "to": "src/pkg01/f06/m1302.tsx",
+    "unresolvedTo": "../f06/m1302",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "info",
+      "name": "not-to-more-unstable"
+    },
+    "metrics": {
+      "from": {
+        "instability": 0.4
+      },
+      "to": {
+        "instability": 0.5833333333333334
+      }
+    }
+  },
+  {
+    "type": "instability",
+    "from": "src/pkg01/f08/m1421.ts",
+    "to": "src/pkg00/f17/m873.tsx",
+    "unresolvedTo": "../../pkg00/f17/m873",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "info",
+      "name": "not-to-more-unstable"
+    },
+    "metrics": {
+      "from": {
+        "instability": 0.47058823529411764
+      },
+      "to": {
+        "instability": 0.75
+      }
+    }
+  },
+  {
+    "type": "instability",
+    "from": "src/pkg01/f09/m1469.ts",
+    "to": "src/pkg01/f08/m1416.tsx",
+    "unresolvedTo": "../f08/m1416",
+    "dependencyTypes": ["local", "type-only", "import", "pre-compilation-only"],
+    "rule": {
+      "severity": "info",
+      "name": "not-to-more-unstable"
+    },
+    "metrics": {
+      "from": {
+        "instability": 0.5
+      },
+      "to": {
+        "instability": 0.5555555555555556
+      }
+    }
+  },
+  {
+    "type": "instability",
+    "from": "src/pkg01/f10/m1511.ts",
+    "to": "src/pkg01/f08/m1436.ts",
+    "unresolvedTo": "../f08/m1436",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "info",
+      "name": "not-to-more-unstable"
+    },
+    "metrics": {
+      "from": {
+        "instability": 0.5714285714285714
+      },
+      "to": {
+        "instability": 0.6428571428571429
+      }
+    }
+  },
+  {
+    "type": "instability",
+    "from": "src/pkg01/f11/m1582.ts",
+    "to": "src/pkg00/f12/m627.ts",
+    "unresolvedTo": "../../pkg00/f12/m627",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "info",
+      "name": "not-to-more-unstable"
+    },
+    "metrics": {
+      "from": {
+        "instability": 0.5
+      },
+      "to": {
+        "instability": 0.5333333333333333
+      }
+    }
+  },
+  {
+    "type": "instability",
+    "from": "src/pkg01/f12/m1640.ts",
+    "to": "src/pkg01/f10/m1537.ts",
+    "unresolvedTo": "../f10/m1537",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "info",
+      "name": "not-to-more-unstable"
+    },
+    "metrics": {
+      "from": {
+        "instability": 0.6428571428571429
+      },
+      "to": {
+        "instability": 0.9
+      }
+    }
+  },
+  {
+    "type": "instability",
+    "from": "src/pkg01/f13/m1685.ts",
+    "to": "src/pkg01/f12/m1624.ts",
+    "unresolvedTo": "../f12/m1624",
+    "dependencyTypes": ["local", "type-only", "import", "pre-compilation-only"],
+    "rule": {
+      "severity": "info",
+      "name": "not-to-more-unstable"
+    },
+    "metrics": {
+      "from": {
+        "instability": 0.6
+      },
+      "to": {
+        "instability": 0.6666666666666666
+      }
+    }
+  },
+  {
+    "type": "instability",
+    "from": "src/pkg01/f14/m1742.ts",
+    "to": "src/pkg01/f14/m1734.ts",
+    "unresolvedTo": "./m1734",
+    "dependencyTypes": ["local", "type-only", "import", "pre-compilation-only"],
+    "rule": {
+      "severity": "info",
+      "name": "not-to-more-unstable"
+    },
+    "metrics": {
+      "from": {
+        "instability": 0.6666666666666666
+      },
+      "to": {
+        "instability": 0.7
+      }
+    }
+  },
+  {
+    "type": "instability",
+    "from": "src/pkg01/f16/m1801.cjs",
+    "to": "src/pkg01/f13/m1683.ts",
+    "unresolvedTo": "../f13/m1683",
+    "dependencyTypes": ["local", "require"],
+    "rule": {
+      "severity": "info",
+      "name": "not-to-more-unstable"
+    },
+    "metrics": {
+      "from": {
+        "instability": 0.5384615384615384
+      },
+      "to": {
+        "instability": 0.8181818181818182
+      }
+    }
+  },
+  {
+    "type": "instability",
+    "from": "src/pkg01/f17/m1855.ts",
+    "to": "src/pkg01/f15/m1784.ts",
+    "unresolvedTo": "../f15/m1784",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "info",
+      "name": "not-to-more-unstable"
+    },
+    "metrics": {
+      "from": {
+        "instability": 0.42857142857142855
+      },
+      "to": {
+        "instability": 0.5555555555555556
+      }
+    }
+  },
+  {
+    "type": "instability",
+    "from": "src/pkg01/f18/m1925.ts",
+    "to": "src/pkg01/f17/m1889.ts",
+    "unresolvedTo": "../f17/m1889",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "info",
+      "name": "not-to-more-unstable"
+    },
+    "metrics": {
+      "from": {
+        "instability": 0.5
+      },
+      "to": {
+        "instability": 0.6
+      }
+    }
+  }
+]

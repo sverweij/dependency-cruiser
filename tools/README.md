@@ -2,6 +2,10 @@
 
 Some utensils that help a bit with the development of dependency-cruiser.
 
+## performance non-regression test
+
+`node --run=perf` - see [perf/README.md](perf/README.md).
+
 ## schema and generate-schemas.utl.mjs
 
 The [schema](schema) folder contains the sources for both json schemas

@@ -72,6 +72,7 @@ export default {
           "(^|/)(?:babel|webpack)[.]config[.](?:js|cjs|mjs|ts|json)$",
           "-reporter-plugin[.]mjs$",
           "[.]schema[.]json$",
+          "^tools/perf/corpus/[^/]+[.]json$",
           "^tools/istanbul-json-summary-to-markdown[.]mjs$",
           "^src/report/json[.]mjs",
           "^src/report/identity[.]mjs",
