@@ -138,6 +138,21 @@ describe("[U] ast-extractors/extract-typescript - type imports and exports", () 
     );
   });
 
+  it("retains a default value import alongside inline type imports", () => {
+    deepEqual(
+      extractTypescript("import klaatu, { type slork } from './ts-typical';"),
+      [
+        {
+          module: "./ts-typical",
+          moduleSystem: "es6",
+          dynamic: false,
+          exoticallyRequired: false,
+          dependencyTypes: ["import"],
+        },
+      ],
+    );
+  });
+
   it("extracts imports with inline type imports - mixing type and non-type", () => {
     deepEqual(
       extractTypescript("import { type slork, klaatu } from './ts-typical';"),

@@ -109,6 +109,21 @@ describe("[U] extract/swc - type imports", () => {
     );
   });
 
+  it("retains a default value import alongside inline type imports", () => {
+    deepEqual(
+      extractWithSwc("import klaatu, { type slork } from './ts-typical';"),
+      [
+        {
+          module: "./ts-typical",
+          moduleSystem: "es6",
+          dynamic: false,
+          exoticallyRequired: false,
+          dependencyTypes: ["import"],
+        },
+      ],
+    );
+  });
+
   it("extracts imports with mixed type-only and value specifiers as runtime imports (typescript 4.5+)", () => {
     deepEqual(
       extractWithSwc(
